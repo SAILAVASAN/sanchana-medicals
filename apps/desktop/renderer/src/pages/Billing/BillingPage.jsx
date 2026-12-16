@@ -39,7 +39,6 @@ import {
   CheckCircle,
   PersonAdd,
   WhatsApp,
-  Sms,
   Image as ImageIcon,
 } from '@mui/icons-material';
 import api from '../../services/api';
@@ -404,12 +403,6 @@ export default function BillingPage() {
     return phone.length === 10
       ? `https://wa.me/91${phone}?text=${text}`
       : `https://wa.me/?text=${text}`;
-  };
-
-  const buildSmsUrl = (sale) => {
-    const phone = (sale?.customer?.phone || '').replace(/\D/g, '');
-    const body = encodeURIComponent(buildBillMessage(sale).replace(/\*/g, ''));
-    return phone.length === 10 ? `sms:+91${phone}?body=${body}` : `sms:?body=${body}`;
   };
 
   return (
@@ -922,28 +915,16 @@ export default function BillingPage() {
               A4 Medical Bill
             </Button>
           </Box>
-          <Box sx={{ display: 'flex', gap: 1.5, mb: 1.5 }}>
-            <Button
-              fullWidth
-              variant="contained"
-              color="success"
-              startIcon={<WhatsApp />}
-              onClick={() => window.open(buildWhatsAppUrl(completedSale), '_blank')}
-            >
-              Send WhatsApp
-            </Button>
-            <Button
-              fullWidth
-              variant="outlined"
-              color="primary"
-              startIcon={<Sms />}
-              onClick={() => {
-                window.location.href = buildSmsUrl(completedSale);
-              }}
-            >
-              Send SMS
-            </Button>
-          </Box>
+          <Button
+            fullWidth
+            variant="contained"
+            color="success"
+            startIcon={<WhatsApp />}
+            onClick={() => window.open(buildWhatsAppUrl(completedSale), '_blank')}
+            sx={{ mb: 1.5 }}
+          >
+            Send WhatsApp
+          </Button>
           <Button
             fullWidth
             variant="outlined"

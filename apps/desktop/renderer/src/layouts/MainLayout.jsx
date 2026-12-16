@@ -123,7 +123,19 @@ export default function MainLayout({ children }) {
   };
 
   const drawerContent = (
-    <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', bgcolor: 'background.paper' }}>
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        height: '100%',
+        bgcolor: mode === 'dark' ? '#0f1f17' : '#f2fbf5',
+        '& ::-webkit-scrollbar': { width: 5 },
+        '& ::-webkit-scrollbar-thumb': {
+          backgroundColor: mode === 'dark' ? 'rgba(74, 222, 128, 0.25)' : 'rgba(22, 163, 74, 0.22)',
+          borderRadius: 4,
+        },
+      }}
+    >
       <Box sx={{ px: 2.2, py: 2, display: 'flex', alignItems: 'center', gap: 1.4 }}>
         <BrandLogo size={40} />
         <Box sx={{ minWidth: 0 }}>
@@ -170,10 +182,10 @@ export default function MainLayout({ children }) {
                       mb: 0.35,
                       py: 0.75,
                       px: 1.2,
-                      bgcolor: active ? (mode === 'dark' ? 'rgba(22, 163, 74, 0.18)' : '#f0fdf4') : 'transparent',
+                      bgcolor: active ? (mode === 'dark' ? 'rgba(22, 163, 74, 0.24)' : '#dcfce7') : 'transparent',
                       border: active ? '1px solid #22c55e' : '1px solid transparent',
-                      color: active ? (mode === 'dark' ? '#4ade80' : '#15803d') : 'text.secondary',
-                      '&:hover': { bgcolor: active ? (mode === 'dark' ? 'rgba(22, 163, 74, 0.22)' : '#f0fdf4') : 'action.hover' },
+                      color: active ? (mode === 'dark' ? '#4ade80' : '#14532d') : 'text.secondary',
+                      '&:hover': { bgcolor: active ? (mode === 'dark' ? 'rgba(22, 163, 74, 0.28)' : '#dcfce7') : (mode === 'dark' ? 'rgba(255,255,255,0.05)' : '#e6f7ec') },
                     }}
                   >
                     <ListItemIcon
