@@ -18,8 +18,16 @@ const loginSchema = z.object({
 router.post('/login', async (req, res, next) => {
   try {
     const { username, password } = loginSchema.parse(req.body);
-    const user = await prisma.user.findUnique({
-      where: { username },
+    const identifier = username.trim();
+
+    const user = await prisma.user.findFirst({
+      where: {
+        OR: [
+          { username: identifier },
+          { email: identifier },
+          { phone: identifier },
+        ],
+      },
       include: {
         role: {
           include: {
@@ -67,6 +75,8 @@ router.post('/login', async (req, res, next) => {
         user: {
           id: user.id,
           username: user.username,
+          email: user.email,
+          phone: user.phone,
           fullName: user.fullName,
           role: user.role.name,
           permissions,
@@ -93,6 +103,8 @@ router.get('/users', authenticate, requireRole('ADMIN'), async (req, res, next) 
       data: users.map((u) => ({
         id: u.id,
         username: u.username,
+        email: u.email,
+        phone: u.phone,
         fullName: u.fullName,
         role: u.role.name,
         isActive: u.isActive,
@@ -107,6 +119,8 @@ router.get('/users', authenticate, requireRole('ADMIN'), async (req, res, next) 
 const createUserSchema = z.object({
   username: z.string().min(3),
   fullName: z.string().min(2),
+  email: z.string().email().optional().nullable().or(z.literal('')),
+  phone: z.string().regex(/^[0-9]{10}$/, 'Phone must be 10 digits').optional().nullable().or(z.literal('')),
   password: z.string().min(6),
   roleName: z.enum(['ADMIN', 'MANAGER', 'CASHIER']),
 });
@@ -120,8 +134,10 @@ router.post('/users', authenticate, requireRole('ADMIN'), async (req, res, next)
     const passwordHash = await bcrypt.hash(data.password, 10);
     const created = await prisma.user.create({
       data: {
-        username: data.username,
-        fullName: data.fullName,
+        username: data.username.trim(),
+        fullName: data.fullName.trim(),
+        email: data.email ? data.email.trim() : null,
+        phone: data.phone ? data.phone.trim() : null,
         passwordHash,
         roleId: role.id,
       },
@@ -141,9 +157,77 @@ router.post('/users', authenticate, requireRole('ADMIN'), async (req, res, next)
       data: {
         id: created.id,
         username: created.username,
+        email: created.email,
+        phone: created.phone,
         fullName: created.fullName,
         role: created.role.name,
         isActive: created.isActive,
+      },
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+const updateUserSchema = z.object({
+  fullName: z.string().min(2).optional(),
+  email: z.string().email().optional().nullable().or(z.literal('')),
+  phone: z.string().regex(/^[0-9]{10}$/, 'Phone must be 10 digits').optional().nullable().or(z.literal('')),
+  password: z.string().min(6).optional().or(z.literal('')),
+  roleName: z.enum(['ADMIN', 'MANAGER', 'CASHIER']).optional(),
+  isActive: z.boolean().optional(),
+});
+
+router.put('/users/:id', authenticate, requireRole('ADMIN'), async (req, res, next) => {
+  try {
+    const id = Number(req.params.id);
+    const data = updateUserSchema.parse(req.body);
+    const existing = await prisma.user.findUnique({ where: { id } });
+    if (!existing) throw new AppError('User not found', 404);
+
+    const updateData = {};
+    if (data.fullName !== undefined) updateData.fullName = data.fullName.trim();
+    if (data.email !== undefined) updateData.email = data.email ? data.email.trim() : null;
+    if (data.phone !== undefined) updateData.phone = data.phone ? data.phone.trim() : null;
+    if (data.isActive !== undefined) {
+      if (id === req.user.id && !data.isActive) {
+        throw new AppError('Cannot deactivate your own account', 400);
+      }
+      updateData.isActive = data.isActive;
+    }
+    if (data.password) {
+      updateData.passwordHash = await bcrypt.hash(data.password, 10);
+    }
+    if (data.roleName) {
+      const role = await prisma.role.findUnique({ where: { name: data.roleName } });
+      if (!role) throw new AppError('Invalid role', 400);
+      updateData.roleId = role.id;
+    }
+
+    const updated = await prisma.user.update({
+      where: { id },
+      data: updateData,
+      include: { role: true },
+    });
+
+    await recordAudit(prisma, {
+      userId: req.user.id,
+      action: 'UPDATE_USER',
+      entityType: 'User',
+      entityId: updated.id,
+      details: { username: updated.username, role: updated.role.name },
+    });
+
+    res.json({
+      success: true,
+      data: {
+        id: updated.id,
+        username: updated.username,
+        email: updated.email,
+        phone: updated.phone,
+        fullName: updated.fullName,
+        role: updated.role.name,
+        isActive: updated.isActive,
       },
     });
   } catch (err) {

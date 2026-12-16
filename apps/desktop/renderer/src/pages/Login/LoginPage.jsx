@@ -71,7 +71,8 @@ export default function LoginPage() {
         <form onSubmit={handleSubmit}>
           <TextField
             fullWidth
-            label="Username"
+            label="Username, Email or Phone"
+            placeholder="admin / email / 10-digit phone"
             value={username}
             onChange={(e) => setUsername(e.target.value)}
             margin="normal"
