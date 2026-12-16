@@ -18,13 +18,14 @@
     <style>
       :root {
         --bg-dark: #061812;
-        --bg-card: rgba(11, 24, 20, 0.85);
-        --emerald: #22c55e;
+        --emerald: #16a34a;
+        --emerald-bright: #22c55e;
         --emerald-deep: #0f6b4b;
         --gold: #f5c542;
         --gold-hover: #eab308;
         --ink: #0f172a;
-        --muted: #64748b;
+        --muted: #475569;
+        --border: #e2e8f0;
         --border-dark: rgba(255, 255, 255, 0.1);
       }
       * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -34,6 +35,7 @@
         color: var(--ink);
         background: #ffffff;
         line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
       }
       a { color: inherit; text-decoration: none; }
       .container { width: 100%; max-width: 1480px; margin: 0 auto; padding: 0 40px; }
@@ -42,7 +44,7 @@
       header {
         position: sticky; top: 0; z-index: 50;
         background: rgba(6, 20, 15, 0.94);
-        backdrop-filter: blur(10px);
+        backdrop-filter: blur(12px);
         border-bottom: 1px solid var(--border-dark);
       }
       .nav {
@@ -53,17 +55,18 @@
       .brand-title { font-weight: 800; font-size: 16.5px; color: #ffffff; line-height: 1.15; }
       .brand-sub { font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; color: var(--gold); text-transform: uppercase; }
       .nav-links { display: flex; gap: 28px; font-size: 13.5px; font-weight: 600; color: #cbd5e1; }
+      .nav-links a { transition: color 0.15s ease; }
       .nav-links a:hover { color: var(--gold); }
       .nav-actions { display: flex; gap: 10px; align-items: center; }
 
       .btn {
         display: inline-flex; align-items: center; justify-content: center; gap: 8px;
         padding: 10px 18px; border-radius: 10px; font-weight: 700; font-size: 13.5px;
-        transition: transform 0.15s ease, background 0.15s ease;
+        transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
         cursor: pointer; border: none;
       }
       .btn:hover { transform: translateY(-1px); }
-      .btn-gold { background: var(--gold); color: #09130f; }
+      .btn-gold { background: var(--gold); color: #09130f; box-shadow: 0 4px 14px rgba(245, 197, 66, 0.22); }
       .btn-gold:hover { background: var(--gold-hover); }
       .btn-dark-outline {
         background: rgba(255, 255, 255, 0.06); color: #f8fafc;
@@ -71,13 +74,12 @@
       }
       .btn-dark-outline:hover { background: rgba(255, 255, 255, 0.12); }
 
-      /* Hero Section with Grid & Radial Glow */
+      /* Hero Section */
       .hero {
-        position: relative;
         background-color: var(--bg-dark);
         background-image:
-          radial-gradient(circle at 28% 22%, rgba(22, 163, 74, 0.28), transparent 48%),
-          radial-gradient(circle at 42% 8%, rgba(245, 197, 66, 0.14), transparent 36%),
+          radial-gradient(circle at 24% 24%, rgba(22, 163, 74, 0.3), transparent 48%),
+          radial-gradient(circle at 46% 10%, rgba(245, 197, 66, 0.15), transparent 36%),
           linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
           linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
         background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
@@ -85,7 +87,7 @@
         min-height: calc(100vh - 70px);
         display: flex;
         align-items: center;
-        padding: 48px 0;
+        padding: 52px 0;
       }
       .hero-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 56px; align-items: center; width: 100%; }
       .hero-pill {
@@ -95,31 +97,29 @@
         color: #86efac; font-size: 12.5px; font-weight: 600; margin-bottom: 22px;
       }
       .hero h1 {
-        font-size: 48px; font-weight: 800; line-height: 1.1; letter-spacing: -0.025em;
+        font-size: 52px; font-weight: 800; line-height: 1.08; letter-spacing: -0.025em;
         margin-bottom: 18px;
       }
       .hero h1 span { color: var(--gold); }
-      .hero p { font-size: 16px; color: #cbd5e1; margin-bottom: 28px; max-width: 520px; }
-      .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 42px; }
+      .hero p { font-size: 16.5px; color: #cbd5e1; margin-bottom: 28px; max-width: 560px; }
+      .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 44px; }
 
-      .hero-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; max-width: 520px; }
+      .hero-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; max-width: 560px; }
       .stat-title { font-size: 17px; font-weight: 800; color: #ffffff; }
       .stat-title.green { color: #4ade80; }
       .stat-title.gold { color: var(--gold); }
-      .stat-sub { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+      .stat-sub { font-size: 12.5px; color: #94a3b8; margin-top: 2px; }
 
-      /* Right Glass Card */
+      /* Glass Card */
       .glass-card {
         background: rgba(11, 22, 26, 0.92);
         border: 1px solid rgba(255, 255, 255, 0.12);
         border-radius: 20px;
-        padding: 24px;
+        padding: 26px;
         box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
       }
-      .glass-head {
-        display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;
-      }
-      .glass-title { font-size: 13.5px; font-weight: 700; color: #e2e8f0; display: flex; align-items: center; gap: 8px; }
+      .glass-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+      .glass-title { font-size: 14px; font-weight: 700; color: #e2e8f0; display: flex; align-items: center; gap: 8px; }
       .badge-open {
         font-size: 10.5px; font-weight: 800; letter-spacing: 0.05em;
         padding: 4px 10px; border-radius: 999px;
@@ -141,7 +141,7 @@
       }
       .bar-top { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600; margin-bottom: 10px; }
       .bar-track { height: 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
-      .bar-fill { width: 88%; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #22c55e, #f5c542); }
+      .bar-fill { width: 90%; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #22c55e, #f5c542); }
       .bar-foot { display: flex; justify-content: space-between; font-size: 11.5px; color: #94a3b8; margin-top: 8px; }
 
       .strip-row {
@@ -155,31 +155,50 @@
       }
       .btn-white:hover { background: #f1f5f9; }
 
-      /* Light Content Sections */
-      section { padding: 68px 0; }
+      /* Sections */
+      section { padding: 72px 0; }
       .sec-head { text-align: left; margin-bottom: 32px; }
-      .sec-head h2 { font-size: 32px; font-weight: 800; color: #0f172a; margin-bottom: 8px; }
+      .sec-eyebrow {
+        font-size: 11.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+        color: var(--emerald-deep); margin-bottom: 6px;
+      }
+      .sec-head h2 { font-size: 32px; font-weight: 800; color: #0f172a; margin-bottom: 6px; letter-spacing: -0.02em; }
       .sec-head p { color: var(--muted); font-size: 15.5px; }
 
       .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
       .card {
-        background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 26px;
-        box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+        background: #ffffff; border: 1px solid var(--border); border-radius: 16px; padding: 26px;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+        transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      }
+      .card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 28px rgba(15, 107, 75, 0.08);
+        border-color: #bbf7d0;
       }
       .icon-box {
         width: 46px; height: 46px; border-radius: 12px; background: #f0fdf4; border: 1px solid #bbf7d0;
-        display: flex; align-items: center; justify-content: center; font-size: 22px; margin-bottom: 16px;
+        color: var(--emerald-deep); display: flex; align-items: center; justify-content: center; margin-bottom: 16px;
       }
       .card h3 { font-size: 18px; font-weight: 700; margin-bottom: 8px; color: #0f172a; }
       .card p { font-size: 14px; color: var(--muted); }
 
+      /* Doctors / Leadership Section */
+      .team-band { background: #f8faf9; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+      .role-tag {
+        display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+        background: #f0fdf4; color: var(--emerald-deep); border: 1px solid #bbf7d0; margin-bottom: 12px;
+      }
+      .role-tag.gold { background: #fef9c3; color: #854d0e; border-color: #fde047; }
+
+      /* Location Box */
       .location-box {
-        background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 20px;
+        background: #f8fafc; border: 1px solid var(--border); border-radius: 20px;
         padding: 36px; display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 28px; align-items: center;
       }
       .timing-row {
-        display: flex; justify-content: space-between; padding: 11px 0;
-        border-bottom: 1px dashed #e2e8f0; font-size: 14px;
+        display: flex; justify-content: space-between; padding: 12px 0;
+        border-bottom: 1px dashed var(--border); font-size: 14px;
       }
       .timing-row:last-child { border-bottom: none; }
 
@@ -190,6 +209,7 @@
       .footer-flex { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
 
       @media (max-width: 900px) {
+        .container { padding: 0 20px; }
         .hero-grid, .grid-3, .location-box { grid-template-columns: 1fr; }
         .nav-links { display: none; }
         .hero h1 { font-size: 34px; }
@@ -211,6 +231,7 @@
         </a>
         <nav class="nav-links">
           <a href="#services">Services</a>
+          <a href="#team">Doctors &amp; Team</a>
           <a href="#pharmacy">Pharmacy</a>
           <a href="#location">Timings &amp; Location</a>
         </nav>
@@ -301,7 +322,7 @@
           </div>
 
           <div class="strip-row">
-            <span>&#9889; Sanchana Medicals &bull; GST &amp; WhatsApp E-Bills</span>
+            <span>Sanchana Medicals &bull; GST &amp; WhatsApp E-Bills</span>
             <span style="color: #4ade80; font-weight: 700;">ACTIVE</span>
           </div>
 
@@ -319,22 +340,38 @@
     <section id="services">
       <div class="container">
         <div class="sec-head">
+          <div class="sec-eyebrow">What We Offer</div>
           <h2>Healthcare &amp; Pharmacy Services</h2>
           <p>Holistic acupuncture, primary medical consultation, and genuine medicines under one roof</p>
         </div>
         <div class="grid-3">
           <div class="card">
-            <div class="icon-box">🪡</div>
+            <div class="icon-box">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2v20M5 9l7-7 7 7M5 15l7 7 7-7" />
+              </svg>
+            </div>
             <h3>Acupuncture &amp; Holistic Care</h3>
             <p>Specialized acupuncture therapy for pain relief, migraine, stress, joint care, and wellness directed by <strong>Dr. Gomathy Dhanasekaran</strong>.</p>
           </div>
           <div class="card">
-            <div class="icon-box">🩺</div>
+            <div class="icon-box">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3" />
+                <path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4" />
+                <circle cx="20" cy="10" r="2" />
+              </svg>
+            </div>
             <h3>General Physician Clinic</h3>
             <p>Dedicated General Physician consultation for fever, infections, blood pressure, diabetes management, and routine family health checkups.</p>
           </div>
           <div class="card" id="pharmacy">
-            <div class="icon-box">💊</div>
+            <div class="icon-box">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z" />
+                <path d="m8.5 8.5 7 7" />
+              </svg>
+            </div>
             <h3>Sanchana Medicals Pharmacy</h3>
             <p>100% genuine prescription drugs, OTC medicines, syrups, injections, and surgical essentials with expiry-checked dispensing &amp; WhatsApp bills.</p>
           </div>
@@ -342,17 +379,42 @@
       </div>
     </section>
 
-    <section id="location" style="padding-top: 10px;">
+    <section id="team" class="team-band">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-eyebrow">Leadership &amp; Care</div>
+          <h2>Doctors &amp; Management</h2>
+          <p>Experienced specialists and dedicated leadership committed to Veppur's community health</p>
+        </div>
+        <div class="grid-3">
+          <div class="card">
+            <span class="role-tag">Clinic Director &amp; Acupuncture Specialist</span>
+            <h3>Dr. Gomathy Dhanasekaran</h3>
+            <p>Leads Lakshmi Clinic with specialized acupuncture care, holistic pain management, and patient-first wellness guidance.</p>
+          </div>
+          <div class="card">
+            <span class="role-tag">Medical Consultation</span>
+            <h3>General Physician</h3>
+            <p>Provides daily primary medical diagnosis, acute illness care, and chronic health monitoring for adults and children.</p>
+          </div>
+          <div class="card">
+            <span class="role-tag gold">Operations &amp; Management</span>
+            <h3>Er. Dhanasekaran. L</h3>
+            <p>Oversees clinic operations and Sanchana Medicals pharmacy quality, ensuring authentic medicines and seamless patient service.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="location">
       <div class="container">
         <div class="location-box">
           <div>
-            <span style="display:inline-block; padding:4px 12px; border-radius:999px; background:#dcfce7; color:#0f6b4b; font-size:12px; font-weight:700; margin-bottom:12px;">
-              Visit Our Clinic &amp; Pharmacy
-            </span>
-            <h2 style="font-size: 26px; color: #0f172a; margin-bottom: 10px;">
+            <div class="sec-eyebrow">Visit Us</div>
+            <h2 style="font-size: 28px; color: #0f172a; margin-bottom: 10px;">
               1/18B, Gudiyatham Road, Veppur
             </h2>
-            <p style="color: var(--muted); margin-bottom: 18px;">
+            <p style="color: var(--muted); margin-bottom: 20px;">
               Next to Veppur Bus Stop, Vellore – 635803, Tamil Nadu<br />
               Inaugurated on 29th November 2026
             </p>
