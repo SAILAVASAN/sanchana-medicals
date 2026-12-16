@@ -62,7 +62,7 @@ export default function InventoryPage() {
 
   return (
     <Box>
-      <Paper elevation={0} sx={{ borderRadius: 2.5, border: '1px solid #e6ecf5', mb: 2 }}>
+      <Paper elevation={0} sx={{ borderRadius: 2.5, border: 1, borderColor: 'divider', mb: 2 }}>
         <Tabs value={tab} onChange={(_, v) => setTab(v)}>
           <Tab label={`All Batches (${batches.length})`} />
           <Tab label={`Expired / Near Expiry (${alerts.expired.length + alerts.nearExpiry.length})`} />
@@ -72,10 +72,10 @@ export default function InventoryPage() {
       </Paper>
 
       {tab === 0 && (
-        <Paper elevation={0} sx={{ borderRadius: 2.5, border: '1px solid #e6ecf5' }}>
+        <Paper elevation={0} sx={{ borderRadius: 2.5, border: 1, borderColor: 'divider' }}>
           <TableContainer>
             <Table size="small">
-              <TableHead sx={{ bgcolor: '#f8fafc' }}>
+              <TableHead sx={{ bgcolor: 'action.hover' }}>
                 <TableRow>
                   <TableCell><b>Medicine</b></TableCell>
                   <TableCell><b>Batch No</b></TableCell>
@@ -103,7 +103,14 @@ export default function InventoryPage() {
                     <TableCell align="right">{formatINR(b.effectiveCostPaise)}</TableCell>
                     <TableCell align="right">{formatINR(b.mrpPaise)}</TableCell>
                     <TableCell align="right">{formatINR(b.sellingRatePaise)}</TableCell>
-                    <TableCell align="right"><b>{b.stockQty}</b></TableCell>
+                    <TableCell align="right">
+                      <b>{b.stockQty}</b>
+                      {b.looseUnits > 0 && (
+                        <Typography variant="caption" color="warning.main" display="block">
+                          +{b.looseUnits} loose tabs
+                        </Typography>
+                      )}
+                    </TableCell>
                     <TableCell align="right">{b.blockedQty}</TableCell>
                     <TableCell>
                       <Button
@@ -130,10 +137,10 @@ export default function InventoryPage() {
       )}
 
       {tab === 1 && (
-        <Paper elevation={0} sx={{ borderRadius: 2.5, border: '1px solid #e6ecf5' }}>
+        <Paper elevation={0} sx={{ borderRadius: 2.5, border: 1, borderColor: 'divider' }}>
           <TableContainer>
             <Table size="small">
-              <TableHead sx={{ bgcolor: '#f8fafc' }}>
+              <TableHead sx={{ bgcolor: 'action.hover' }}>
                 <TableRow>
                   <TableCell><b>Medicine</b></TableCell>
                   <TableCell><b>Batch</b></TableCell>
@@ -165,10 +172,10 @@ export default function InventoryPage() {
       )}
 
       {tab === 2 && (
-        <Paper elevation={0} sx={{ borderRadius: 2.5, border: '1px solid #e6ecf5' }}>
+        <Paper elevation={0} sx={{ borderRadius: 2.5, border: 1, borderColor: 'divider' }}>
           <TableContainer>
             <Table size="small">
-              <TableHead sx={{ bgcolor: '#f8fafc' }}>
+              <TableHead sx={{ bgcolor: 'action.hover' }}>
                 <TableRow>
                   <TableCell><b>Medicine</b></TableCell>
                   <TableCell><b>Rack</b></TableCell>
@@ -192,10 +199,10 @@ export default function InventoryPage() {
       )}
 
       {tab === 3 && (
-        <Paper elevation={0} sx={{ borderRadius: 2.5, border: '1px solid #e6ecf5' }}>
+        <Paper elevation={0} sx={{ borderRadius: 2.5, border: 1, borderColor: 'divider' }}>
           <TableContainer>
             <Table size="small">
-              <TableHead sx={{ bgcolor: '#f8fafc' }}>
+              <TableHead sx={{ bgcolor: 'action.hover' }}>
                 <TableRow>
                   <TableCell><b>Date</b></TableCell>
                   <TableCell><b>Medicine</b></TableCell>

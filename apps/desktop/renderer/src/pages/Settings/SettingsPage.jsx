@@ -47,7 +47,7 @@ export default function SettingsPage() {
     <Box>
       {msg && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMsg('')}>{msg}</Alert>}
 
-      <Paper elevation={0} sx={{ p: 2.5, borderRadius: 2.5, border: '1px solid #e6ecf5', mb: 2.5 }}>
+      <Paper elevation={0} sx={{ p: 2.5, borderRadius: 2.5, border: 1, borderColor: 'divider', mb: 2.5 }}>
         <Typography variant="subtitle1" fontWeight={700} sx={{ mb: 2 }}>
           Shop &amp; Pharmacy Compliance Details
         </Typography>
@@ -83,7 +83,7 @@ export default function SettingsPage() {
       </Paper>
 
       {users.length > 0 && (
-        <Paper elevation={0} sx={{ p: 2.5, borderRadius: 2.5, border: '1px solid #e6ecf5' }}>
+        <Paper elevation={0} sx={{ p: 2.5, borderRadius: 2.5, border: 1, borderColor: 'divider' }}>
           <Typography variant="subtitle1" fontWeight={700} sx={{ mb: 1.5 }}>
             Staff &amp; Role Access
           </Typography>

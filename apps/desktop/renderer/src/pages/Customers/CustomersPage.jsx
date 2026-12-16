@@ -64,7 +64,7 @@ export default function CustomersPage() {
         sx={{
           p: 2,
           borderRadius: 3,
-          border: '1px solid #e6ece8',
+          border: 1, borderColor: 'divider',
           mb: 2,
           display: 'flex',
           justifyContent: 'space-between',
@@ -94,10 +94,10 @@ export default function CustomersPage() {
         </Button>
       </Paper>
 
-      <Paper elevation={0} sx={{ borderRadius: 3, border: '1px solid #e6ece8' }}>
+      <Paper elevation={0} sx={{ borderRadius: 3, border: 1, borderColor: 'divider' }}>
         <TableContainer>
           <Table size="small">
-            <TableHead sx={{ bgcolor: '#f8faf9' }}>
+            <TableHead sx={{ bgcolor: 'action.hover' }}>
               <TableRow>
                 <TableCell><b>Name</b></TableCell>
                 <TableCell><b>Phone</b></TableCell>

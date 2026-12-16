@@ -67,10 +67,10 @@ export default function SuppliersPage() {
         </Button>
       </Box>
 
-      <Paper elevation={0} sx={{ borderRadius: 2.5, border: '1px solid #e6ecf5' }}>
+      <Paper elevation={0} sx={{ borderRadius: 2.5, border: 1, borderColor: 'divider' }}>
         <TableContainer>
           <Table size="small">
-            <TableHead sx={{ bgcolor: '#f8fafc' }}>
+            <TableHead sx={{ bgcolor: 'action.hover' }}>
               <TableRow>
                 <TableCell><b>Supplier Name</b></TableCell>
                 <TableCell><b>GSTIN</b></TableCell>

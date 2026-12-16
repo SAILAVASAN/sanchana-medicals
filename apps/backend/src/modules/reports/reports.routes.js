@@ -191,7 +191,11 @@ router.get('/daily-sales', authenticate, requirePermission('REPORTS_VIEW'), asyn
 
     const sales = await prisma.sale.findMany({
       where: { invoiceDate: { gte: from, lte: to } },
-      include: { items: true, payments: true, customer: true },
+      include: {
+        items: { include: { medicine: true, batch: true } },
+        payments: true,
+        customer: true,
+      },
       orderBy: { invoiceDate: 'desc' },
     });
 
@@ -216,6 +220,38 @@ router.get('/daily-sales', authenticate, requirePermission('REPORTS_VIEW'), asyn
     );
 
     res.json({ success: true, data: { summary, sales } });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/customer-orders', authenticate, async (req, res, next) => {
+  try {
+    const customerId = req.query.customerId ? Number(req.query.customerId) : undefined;
+    const q = (req.query.q || '').trim();
+    const sales = await prisma.sale.findMany({
+      where: {
+        ...(customerId ? { customerId } : {}),
+        ...(q
+          ? {
+              OR: [
+                { invoiceNo: { contains: q } },
+                { patientName: { contains: q } },
+                { customer: { name: { contains: q } } },
+                { customer: { phone: { contains: q } } },
+              ],
+            }
+          : {}),
+      },
+      include: {
+        customer: true,
+        items: { include: { medicine: true, batch: true } },
+        payments: true,
+      },
+      orderBy: { invoiceDate: 'desc' },
+      take: 150,
+    });
+    res.json({ success: true, data: sales });
   } catch (err) {
     next(err);
   }

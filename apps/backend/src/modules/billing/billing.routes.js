@@ -11,7 +11,9 @@ const router = express.Router();
 const createSaleSchema = z.object({
   customerId: z.number().int().positive().optional().nullable(),
   patientName: z.string().optional().nullable(),
+  patientAgeGender: z.string().optional().nullable(),
   doctorName: z.string().optional().nullable(),
+  showCustomerOnInvoice: z.boolean().default(true),
   supplyType: z.enum(['INTRA_STATE', 'INTER_STATE']).default('INTRA_STATE'),
   priceMode: z.enum(['EXCLUSIVE', 'INCLUSIVE']).default('EXCLUSIVE'),
   idempotencyKey: z.string().optional().nullable(),
@@ -21,6 +23,7 @@ const createSaleSchema = z.object({
         medicineId: z.number().int().positive(),
         batchId: z.number().int().positive().optional().nullable(),
         quantity: z.number().int().positive(),
+        isLoose: z.boolean().default(false),
         discountPaise: z.number().int().min(0).default(0),
       })
     )

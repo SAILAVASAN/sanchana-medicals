@@ -10,6 +10,7 @@ import {
   ListItemText,
   LinearProgress,
   Button,
+  useTheme,
 } from '@mui/material';
 import {
   ShoppingCart,
@@ -129,8 +130,9 @@ function MetricCard({ title, value, subtitle, icon, accentColor = '#16a34a', spa
       sx={{
         p: 2.2,
         borderRadius: 3,
-        border: '1px solid #e6ece8',
-        background: 'linear-gradient(180deg, #ffffff 0%, #fbfdfc 100%)',
+        border: 1,
+        borderColor: 'divider',
+        bgcolor: 'background.paper',
         height: '100%',
         display: 'flex',
         flexDirection: 'column',
@@ -144,7 +146,7 @@ function MetricCard({ title, value, subtitle, icon, accentColor = '#16a34a', spa
               width: 30,
               height: 30,
               borderRadius: 1.8,
-              bgcolor: `${accentColor}15`,
+              bgcolor: `${accentColor}20`,
               color: accentColor,
               display: 'flex',
               alignItems: 'center',
@@ -162,7 +164,7 @@ function MetricCard({ title, value, subtitle, icon, accentColor = '#16a34a', spa
       <Typography
         variant="h5"
         fontWeight={800}
-        color="#111827"
+        color="text.primary"
         sx={{ fontVariantNumeric: 'tabular-nums', mb: 0.5 }}
       >
         {value}
@@ -189,6 +191,8 @@ export default function DashboardPage() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
+  const theme = useTheme();
+  const isDark = theme.palette.mode === 'dark';
 
   useEffect(() => {
     api
@@ -227,22 +231,25 @@ export default function DashboardPage() {
           p: 2.5,
           mb: 2.5,
           borderRadius: 3.5,
-          border: '1px solid #dcfce7',
-          background: 'linear-gradient(120deg, #f0fdf4 0%, #ffffff 48%, #ffffff 100%)',
+          border: 1,
+          borderColor: isDark ? 'rgba(34, 197, 94, 0.35)' : '#dcfce7',
+          background: isDark
+            ? 'linear-gradient(120deg, rgba(22, 163, 74, 0.14) 0%, #1e293b 55%, #1e293b 100%)'
+            : 'linear-gradient(120deg, #f0fdf4 0%, #ffffff 48%, #ffffff 100%)',
         }}
       >
         <Grid container spacing={3} alignItems="center">
           <Grid item xs={12} md={6}>
             <Typography
               variant="caption"
-              sx={{ fontWeight: 700, letterSpacing: '0.08em', color: '#6b7280', display: 'block', mb: 1.5 }}
+              sx={{ fontWeight: 700, letterSpacing: '0.08em', color: 'text.secondary', display: 'block', mb: 1.5 }}
             >
               STORE AT A GLANCE
             </Typography>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 2.5, mb: 2 }}>
               <RingGauge percent={inStockPct} label="Stock OK" />
               <Box>
-                <Typography variant="h4" fontWeight={800} color="#111827" sx={{ fontVariantNumeric: 'tabular-nums' }}>
+                <Typography variant="h4" fontWeight={800} color="text.primary" sx={{ fontVariantNumeric: 'tabular-nums' }}>
                   {inStockPct}%
                 </Typography>
                 <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
@@ -263,7 +270,7 @@ export default function DashboardPage() {
           </Grid>
 
           <Grid item xs={12} md={6}>
-            <Paper elevation={0} sx={{ p: 2, borderRadius: 2.5, border: '1px solid #e6ece8', bgcolor: '#ffffff' }}>
+            <Paper elevation={0} sx={{ p: 2, borderRadius: 2.5, border: 1, borderColor: 'divider', bgcolor: 'background.paper' }}>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
                 <Typography variant="subtitle2" fontWeight={700}>
                   Sales Trend (This Month)
@@ -325,7 +332,7 @@ export default function DashboardPage() {
       {/* Payment Breakdown Bar + Top Selling */}
       <Grid container spacing={2} sx={{ mb: 2.5 }}>
         <Grid item xs={12} md={7}>
-          <Paper elevation={0} sx={{ p: 2.4, borderRadius: 3, border: '1px solid #e6ece8', height: '100%' }}>
+          <Paper elevation={0} sx={{ p: 2.4, borderRadius: 3, border: 1, borderColor: 'divider', height: '100%' }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5 }}>
               <Box>
                 <Typography variant="subtitle1" fontWeight={700}>
@@ -353,7 +360,7 @@ export default function DashboardPage() {
             <Grid container spacing={1.5}>
               {paymentModes.map((m) => (
                 <Grid item xs={6} sm={3} key={m.key}>
-                  <Box sx={{ p: 1.4, borderRadius: 2, bgcolor: '#f9fafb', border: '1px solid #f1f5f9' }}>
+                  <Box sx={{ p: 1.4, borderRadius: 2, bgcolor: 'action.hover', border: 1, borderColor: 'divider' }}>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8, mb: 0.4 }}>
                       <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: m.color }} />
                       <Typography variant="caption" fontWeight={700} color="text.secondary">
@@ -371,7 +378,7 @@ export default function DashboardPage() {
         </Grid>
 
         <Grid item xs={12} md={5}>
-          <Paper elevation={0} sx={{ p: 2.4, borderRadius: 3, border: '1px solid #e6ece8', height: '100%' }}>
+          <Paper elevation={0} sx={{ p: 2.4, borderRadius: 3, border: 1, borderColor: 'divider', height: '100%' }}>
             <Typography variant="subtitle1" fontWeight={700} sx={{ mb: 1 }}>
               Top Selling Medicines (Month)
             </Typography>
@@ -402,7 +409,7 @@ export default function DashboardPage() {
       {/* Bottom Row: Expiry Alerts & Recent Transactions */}
       <Grid container spacing={2}>
         <Grid item xs={12} md={6}>
-          <Paper elevation={0} sx={{ p: 2.4, borderRadius: 3, border: '1px solid #e6ece8' }}>
+          <Paper elevation={0} sx={{ p: 2.4, borderRadius: 3, border: 1, borderColor: 'divider' }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5 }}>
               <Typography variant="subtitle1" fontWeight={700}>
                 Expiry Alerts (90 Days &amp; Expired)
@@ -437,7 +444,7 @@ export default function DashboardPage() {
         </Grid>
 
         <Grid item xs={12} md={6}>
-          <Paper elevation={0} sx={{ p: 2.4, borderRadius: 3, border: '1px solid #e6ece8' }}>
+          <Paper elevation={0} sx={{ p: 2.4, borderRadius: 3, border: 1, borderColor: 'divider' }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5 }}>
               <Typography variant="subtitle1" fontWeight={700}>
                 Recent Transactions

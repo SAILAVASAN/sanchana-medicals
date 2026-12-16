@@ -102,7 +102,7 @@ export default function ReturnsPage() {
       {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError('')}>{error}</Alert>}
       {success && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setSuccess('')}>{success}</Alert>}
 
-      <Paper elevation={0} sx={{ borderRadius: 2.5, border: '1px solid #e6ecf5', mb: 2 }}>
+      <Paper elevation={0} sx={{ borderRadius: 2.5, border: 1, borderColor: 'divider', mb: 2 }}>
         <Tabs value={tab} onChange={(_, v) => setTab(v)}>
           <Tab label={`Sales Returns (${salesReturns.length})`} />
           <Tab label={`Purchase Returns (${purchaseReturns.length})`} />
@@ -111,7 +111,7 @@ export default function ReturnsPage() {
 
       {tab === 0 && (
         <Box>
-          <Paper elevation={0} sx={{ p: 2.2, borderRadius: 2.5, border: '1px solid #e6ecf5', mb: 2 }}>
+          <Paper elevation={0} sx={{ p: 2.2, borderRadius: 2.5, border: 1, borderColor: 'divider', mb: 2 }}>
             <Typography variant="subtitle1" fontWeight={700} sx={{ mb: 1.5 }}>
               Create Customer Sales Return (Credit Note)
             </Typography>
@@ -196,10 +196,10 @@ export default function ReturnsPage() {
             )}
           </Paper>
 
-          <Paper elevation={0} sx={{ borderRadius: 2.5, border: '1px solid #e6ecf5' }}>
+          <Paper elevation={0} sx={{ borderRadius: 2.5, border: 1, borderColor: 'divider' }}>
             <TableContainer>
               <Table size="small">
-                <TableHead sx={{ bgcolor: '#f8fafc' }}>
+                <TableHead sx={{ bgcolor: 'action.hover' }}>
                   <TableRow>
                     <TableCell><b>Credit Note</b></TableCell>
                     <TableCell><b>Original Invoice</b></TableCell>
@@ -228,10 +228,10 @@ export default function ReturnsPage() {
       )}
 
       {tab === 1 && (
-        <Paper elevation={0} sx={{ borderRadius: 2.5, border: '1px solid #e6ecf5' }}>
+        <Paper elevation={0} sx={{ borderRadius: 2.5, border: 1, borderColor: 'divider' }}>
           <TableContainer>
             <Table size="small">
-              <TableHead sx={{ bgcolor: '#f8fafc' }}>
+              <TableHead sx={{ bgcolor: 'action.hover' }}>
                 <TableRow>
                   <TableCell><b>Return No</b></TableCell>
                   <TableCell><b>Purchase Inv</b></TableCell>

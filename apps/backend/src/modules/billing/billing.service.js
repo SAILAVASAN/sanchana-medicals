@@ -6,11 +6,19 @@ const { nextDocumentNumber } = require('../../utils/sequence');
 const { recordAudit } = require('../audit/audit.service');
 const { LEDGER_TYPES, PAYMENT_MODES, PRICE_MODES, SUPPLY_TYPES } = require('../../../../../shared/constants/pharmacy');
 
+function parsePackUnits(packSize) {
+  if (!packSize) return 1;
+  const match = String(packSize).match(/^(\d+)\s*(tab|tablet|tablets|cap|capsule|capsules)/i);
+  return match ? Math.max(1, Number(match[1])) : 1;
+}
+
 async function createSaleInvoice(payload, user) {
   const {
     customerId = null,
     patientName = null,
+    patientAgeGender = null,
     doctorName = null,
+    showCustomerOnInvoice = true,
     supplyType = SUPPLY_TYPES.INTRA_STATE,
     priceMode = PRICE_MODES.EXCLUSIVE,
     idempotencyKey = null,
@@ -68,6 +76,9 @@ async function createSaleInvoice(payload, user) {
         throw new AppError(`Medicine ID ${reqItem.medicineId} not found or inactive`, 404);
       }
 
+      const unitsPerPack = parsePackUnits(medicine.packSize);
+      const isLoose = Boolean(reqItem.isLoose) && unitsPerPack > 1;
+
       // Allocate batch(es): explicit batchId or FEFO auto-allocation
       const allocations = [];
       if (reqItem.batchId) {
@@ -83,9 +94,10 @@ async function createSaleInvoice(payload, user) {
         if (new Date(batch.expiryDate) <= now) {
           throw new AppError(`Batch ${batch.batchNo} of ${medicine.name} is expired and cannot be sold`, 400);
         }
-        if (batch.stockQty < reqItem.quantity) {
+        const availUnits = isLoose ? batch.stockQty * unitsPerPack + batch.looseUnits : batch.stockQty;
+        if (availUnits < reqItem.quantity) {
           throw new AppError(
-            `Insufficient stock in batch ${batch.batchNo} of ${medicine.name} (Available: ${batch.stockQty})`,
+            `Insufficient stock in batch ${batch.batchNo} of ${medicine.name} (Available: ${availUnits})`,
             400
           );
         }
@@ -97,7 +109,7 @@ async function createSaleInvoice(payload, user) {
             medicineId: medicine.id,
             isBlocked: false,
             expiryDate: { gt: now },
-            stockQty: { gt: 0 },
+            OR: [{ stockQty: { gt: 0 } }, ...(isLoose ? [{ looseUnits: { gt: 0 } }] : [])],
           },
           orderBy: { expiryDate: 'asc' },
         });
@@ -105,9 +117,12 @@ async function createSaleInvoice(payload, user) {
         let remaining = reqItem.quantity;
         for (const b of eligibleBatches) {
           if (remaining <= 0) break;
-          const take = Math.min(b.stockQty, remaining);
-          allocations.push({ batch: b, qty: take });
-          remaining -= take;
+          const avail = isLoose ? b.stockQty * unitsPerPack + b.looseUnits : b.stockQty;
+          const take = Math.min(avail, remaining);
+          if (take > 0) {
+            allocations.push({ batch: b, qty: take });
+            remaining -= take;
+          }
         }
         if (remaining > 0) {
           throw new AppError(
@@ -129,9 +144,16 @@ async function createSaleInvoice(payload, user) {
           : Math.round((itemDiscountTotal * qty) / reqItem.quantity);
         discountAllocated += lineDiscount;
 
+        const unitPricePaise = isLoose
+          ? Math.round(batch.sellingRatePaise / unitsPerPack)
+          : batch.sellingRatePaise;
+        const costPricePaise = isLoose
+          ? Math.round(batch.effectiveCostPaise / unitsPerPack)
+          : batch.effectiveCostPaise;
+
         const gstCalc = calculateLineGst({
           quantity: qty,
-          unitPricePaise: batch.sellingRatePaise,
+          unitPricePaise,
           discountPaise: lineDiscount,
           gstRateBps: medicine.gstRateBps,
           priceMode,
@@ -149,9 +171,11 @@ async function createSaleInvoice(payload, user) {
           medicine,
           batch,
           quantity: qty,
-          unitPricePaise: batch.sellingRatePaise,
-          mrpPaise: batch.mrpPaise,
-          costPricePaise: batch.effectiveCostPaise,
+          isLoose,
+          unitsPerPack,
+          unitPricePaise,
+          mrpPaise: isLoose ? Math.round(batch.mrpPaise / unitsPerPack) : batch.mrpPaise,
+          costPricePaise,
           ...gstCalc,
         });
       }
@@ -206,7 +230,9 @@ async function createSaleInvoice(payload, user) {
         idempotencyKey: idempotencyKey || null,
         customerId: customer?.id || null,
         patientName,
+        patientAgeGender,
         doctorName,
+        showCustomerOnInvoice,
         supplyType,
         priceMode,
         subtotalPaise,
@@ -224,18 +250,41 @@ async function createSaleInvoice(payload, user) {
 
     // Deduct stock atomically, insert SaleItems and StockLedger
     for (const line of preparedItems) {
-      const updatedBatch = await tx.medicineBatch.updateMany({
-        where: {
-          id: line.batch.id,
-          stockQty: { gte: line.quantity },
-          isBlocked: false,
-        },
-        data: {
-          stockQty: { decrement: line.quantity },
-        },
-      });
-      if (updatedBatch.count === 0) {
-        throw new AppError(`Concurrent stock conflict on batch ${line.batch.batchNo}`, 409);
+      let stripsDeducted = 0;
+      if (line.isLoose) {
+        const currentBatch = await tx.medicineBatch.findUnique({ where: { id: line.batch.id } });
+        if (currentBatch.looseUnits >= line.quantity) {
+          await tx.medicineBatch.update({
+            where: { id: line.batch.id },
+            data: { looseUnits: { decrement: line.quantity } },
+          });
+        } else {
+          const neededFromStrips = line.quantity - currentBatch.looseUnits;
+          stripsDeducted = Math.ceil(neededFromStrips / line.unitsPerPack);
+          const newLoose = currentBatch.looseUnits + stripsDeducted * line.unitsPerPack - line.quantity;
+          const updatedBatch = await tx.medicineBatch.updateMany({
+            where: { id: line.batch.id, stockQty: { gte: stripsDeducted }, isBlocked: false },
+            data: { stockQty: { decrement: stripsDeducted }, looseUnits: newLoose },
+          });
+          if (updatedBatch.count === 0) {
+            throw new AppError(`Concurrent stock conflict on batch ${line.batch.batchNo}`, 409);
+          }
+        }
+      } else {
+        stripsDeducted = line.quantity;
+        const updatedBatch = await tx.medicineBatch.updateMany({
+          where: {
+            id: line.batch.id,
+            stockQty: { gte: line.quantity },
+            isBlocked: false,
+          },
+          data: {
+            stockQty: { decrement: line.quantity },
+          },
+        });
+        if (updatedBatch.count === 0) {
+          throw new AppError(`Concurrent stock conflict on batch ${line.batch.batchNo}`, 409);
+        }
       }
 
       const freshBatch = await tx.medicineBatch.findUnique({ where: { id: line.batch.id } });
@@ -246,6 +295,7 @@ async function createSaleInvoice(payload, user) {
           medicineId: line.medicine.id,
           batchId: line.batch.id,
           quantity: line.quantity,
+          isLoose: line.isLoose,
           unitPricePaise: line.unitPricePaise,
           mrpPaise: line.mrpPaise,
           costPricePaise: line.costPricePaise,
@@ -268,9 +318,11 @@ async function createSaleInvoice(payload, user) {
           referenceType: 'SALE',
           referenceId: sale.id,
           quantityIn: 0,
-          quantityOut: line.quantity,
+          quantityOut: stripsDeducted,
           balanceQty: freshBatch.stockQty,
-          notes: `POS Sale ${invoiceNo}`,
+          notes: line.isLoose
+            ? `POS Loose Sale ${invoiceNo} (${line.quantity} tabs)`
+            : `POS Sale ${invoiceNo}`,
           createdById: user.id,
         },
       });

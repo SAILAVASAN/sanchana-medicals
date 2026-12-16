@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Box,
   Drawer,
@@ -34,9 +34,14 @@ import {
   Search as SearchIcon,
   Menu as MenuIcon,
   AddShoppingCart as QuickBillIcon,
+  DarkMode as DarkModeIcon,
+  LightMode as LightModeIcon,
+  InstallDesktop as InstallAppIcon,
+  ShoppingBag as ReorderIcon,
 } from '@mui/icons-material';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../store/useAuthStore';
+import { useThemeStore } from '../store/useThemeStore';
 import BrandLogo from '../components/BrandLogo';
 
 const DRAWER_WIDTH = 248;
@@ -54,6 +59,7 @@ const NAV_GROUPS = [
     items: [
       { label: 'Medicine Master', path: '/medicines', icon: <MedicineIcon fontSize="small" /> },
       { label: 'Inventory', path: '/inventory', icon: <InventoryIcon fontSize="small" /> },
+      { label: 'Reorder', path: '/reorder', icon: <ReorderIcon fontSize="small" /> },
       { label: 'Purchases', path: '/purchases', icon: <PurchaseIcon fontSize="small" /> },
       { label: 'Returns', path: '/returns', icon: <ReturnIcon fontSize="small" /> },
     ],
@@ -82,8 +88,29 @@ export default function MainLayout({ children }) {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, logout } = useAuthStore();
+  const { mode, toggleMode } = useThemeStore();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [quickSearch, setQuickSearch] = useState('');
+  const [installPrompt, setInstallPrompt] = useState(null);
+
+  useEffect(() => {
+    const handler = (e) => {
+      e.preventDefault();
+      setInstallPrompt(e);
+    };
+    window.addEventListener('beforeinstallprompt', handler);
+    return () => window.removeEventListener('beforeinstallprompt', handler);
+  }, []);
+
+  const handleInstallApp = async () => {
+    if (installPrompt) {
+      installPrompt.prompt();
+      await installPrompt.userChoice;
+      setInstallPrompt(null);
+    } else {
+      alert('In Chrome / Edge, click the Install icon in the address bar (or Menu → Install Sanchana POS) to install as a Desktop App.');
+    }
+  };
 
   const currentTitle =
     ALL_ITEMS.find((n) => n.path === location.pathname)?.label || 'Sanchana Medicals';
@@ -96,20 +123,20 @@ export default function MainLayout({ children }) {
   };
 
   const drawerContent = (
-    <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', bgcolor: '#ffffff' }}>
+    <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', bgcolor: 'background.paper' }}>
       <Box sx={{ px: 2.2, py: 2, display: 'flex', alignItems: 'center', gap: 1.4 }}>
         <BrandLogo size={40} />
         <Box sx={{ minWidth: 0 }}>
-          <Typography variant="subtitle2" fontWeight={800} lineHeight={1.15} color="#111827" noWrap>
+          <Typography variant="subtitle2" fontWeight={800} lineHeight={1.15} color="text.primary" noWrap>
             Sanchana Medicals
           </Typography>
-          <Typography variant="caption" color="#b78628" fontWeight={700} noWrap display="block">
+          <Typography variant="caption" color="#d4a23a" fontWeight={700} noWrap display="block">
             &amp; Lakshmi Clinic
           </Typography>
         </Box>
       </Box>
 
-      <Divider sx={{ borderColor: '#f1f5f3' }} />
+      <Divider />
 
       <Box sx={{ px: 1.5, py: 1.2, flex: 1, overflowY: 'auto' }}>
         {NAV_GROUPS.map((group) => (
@@ -143,16 +170,16 @@ export default function MainLayout({ children }) {
                       mb: 0.35,
                       py: 0.75,
                       px: 1.2,
-                      bgcolor: active ? '#f0fdf4' : 'transparent',
-                      border: active ? '1px solid #86efac' : '1px solid transparent',
-                      color: active ? '#15803d' : '#4b5563',
-                      '&:hover': { bgcolor: active ? '#f0fdf4' : '#f9fafb' },
+                      bgcolor: active ? (mode === 'dark' ? 'rgba(22, 163, 74, 0.18)' : '#f0fdf4') : 'transparent',
+                      border: active ? '1px solid #22c55e' : '1px solid transparent',
+                      color: active ? (mode === 'dark' ? '#4ade80' : '#15803d') : 'text.secondary',
+                      '&:hover': { bgcolor: active ? (mode === 'dark' ? 'rgba(22, 163, 74, 0.22)' : '#f0fdf4') : 'action.hover' },
                     }}
                   >
                     <ListItemIcon
                       sx={{
                         minWidth: 32,
-                        color: active ? '#16a34a' : '#6b7280',
+                        color: active ? (mode === 'dark' ? '#4ade80' : '#16a34a') : 'text.secondary',
                       }}
                     >
                       {item.icon}
@@ -175,16 +202,46 @@ export default function MainLayout({ children }) {
       <Divider sx={{ borderColor: '#f1f5f3' }} />
 
       <Box sx={{ p: 1.5 }}>
+        <Box sx={{ display: 'flex', gap: 1, mb: 1.2 }}>
+          <Button
+            fullWidth
+            size="small"
+            variant="outlined"
+            color="inherit"
+            startIcon={mode === 'dark' ? <LightModeIcon fontSize="small" /> : <DarkModeIcon fontSize="small" />}
+            onClick={toggleMode}
+            sx={{ borderColor: '#e5e7eb', fontSize: 12, py: 0.55 }}
+          >
+            {mode === 'dark' ? 'Light' : 'Dark'}
+          </Button>
+          {!window?.electronAPI && (
+            <Button
+              fullWidth
+              size="small"
+              variant="outlined"
+              color="primary"
+              startIcon={<InstallAppIcon fontSize="small" />}
+              onClick={handleInstallApp}
+              sx={{ fontSize: 12, py: 0.55 }}
+            >
+              Install
+            </Button>
+          )}
+        </Box>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.2, mb: 1.2, px: 0.5 }}>
           <Avatar sx={{ width: 32, height: 32, bgcolor: '#15803d', fontSize: 13, fontWeight: 700 }}>
-            {(user?.fullName || 'U')[0]}
+            {user?.role === 'ADMIN' ? 'A' : (user?.fullName || 'U')[0]}
           </Avatar>
           <Box sx={{ minWidth: 0, flex: 1 }}>
-            <Typography variant="body2" fontWeight={700} noWrap color="#111827">
-              {user?.fullName}
+            <Typography variant="body2" fontWeight={700} noWrap color="text.primary">
+              {user?.role === 'ADMIN' ? 'Admin' : user?.fullName}
             </Typography>
             <Typography variant="caption" color="text.secondary" noWrap display="block">
-              {user?.role} • Veppur
+              {user?.role === 'ADMIN'
+                ? 'Super Admin'
+                : user?.role === 'MANAGER'
+                ? 'Store Admin'
+                : 'Cashier'}
             </Typography>
           </Box>
         </Box>
@@ -196,11 +253,11 @@ export default function MainLayout({ children }) {
           startIcon={<LogoutIcon fontSize="small" />}
           onClick={logout}
           sx={{
-            borderColor: '#e5e7eb',
-            color: '#4b5563',
+            borderColor: 'divider',
+            color: 'text.secondary',
             fontSize: 12.5,
             py: 0.6,
-            '&:hover': { bgcolor: '#fef2f2', borderColor: '#fecaca', color: '#dc2626' },
+            '&:hover': { bgcolor: 'rgba(220, 38, 38, 0.1)', borderColor: '#dc2626', color: '#dc2626' },
           }}
         >
           Logout
@@ -210,7 +267,7 @@ export default function MainLayout({ children }) {
   );
 
   return (
-    <Box sx={{ display: 'flex', minHeight: '100vh', bgcolor: '#f6f9f7' }}>
+    <Box sx={{ display: 'flex', minHeight: '100vh', bgcolor: 'background.default', color: 'text.primary' }}>
       <Drawer
         variant="temporary"
         open={mobileOpen}
@@ -233,22 +290,23 @@ export default function MainLayout({ children }) {
           '& .MuiDrawer-paper': {
             width: DRAWER_WIDTH,
             boxSizing: 'border-box',
-            borderRight: '1px solid #e6ece8',
+            borderRight: 1,
+            borderColor: 'divider',
           },
         }}
       >
         {drawerContent}
       </Drawer>
 
-      <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+      <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, overflowX: 'hidden' }}>
         <AppBar
           position="sticky"
           elevation={0}
           sx={{
-            bgcolor: 'rgba(255,255,255,0.92)',
-            backdropFilter: 'blur(8px)',
-            color: '#111827',
-            borderBottom: '1px solid #e6ece8',
+            bgcolor: 'background.paper',
+            color: 'text.primary',
+            borderBottom: 1,
+            borderColor: 'divider',
           }}
         >
           <Toolbar sx={{ justifyContent: 'space-between', gap: 2, minHeight: '62px !important' }}>
@@ -257,7 +315,7 @@ export default function MainLayout({ children }) {
                 <MenuIcon />
               </IconButton>
               <Box>
-                <Typography variant="h6" fontWeight={800} color="#111827" lineHeight={1.2} noWrap>
+                <Typography variant="h6" fontWeight={800} color="text.primary" lineHeight={1.2} noWrap>
                   {currentTitle}
                 </Typography>
                 <Typography variant="caption" color="text.secondary" sx={{ display: { xs: 'none', sm: 'block' } }}>
@@ -279,7 +337,7 @@ export default function MainLayout({ children }) {
                 onChange={(e) => setQuickSearch(e.target.value)}
                 sx={{
                   '& .MuiOutlinedInput-root': {
-                    bgcolor: '#f6f9f7',
+                    bgcolor: 'action.hover',
                     borderRadius: 2.5,
                     fontSize: 13,
                   },

@@ -106,7 +106,7 @@ export default function MedicinesPage() {
 
   return (
     <Box>
-      <Paper elevation={0} sx={{ p: 2, borderRadius: 2.5, border: '1px solid #e6ecf5', mb: 2, display: 'flex', justifyContent: 'space-between', gap: 2 }}>
+      <Paper elevation={0} sx={{ p: 2, borderRadius: 2.5, border: 1, borderColor: 'divider', mb: 2, display: 'flex', justifyContent: 'space-between', gap: 2 }}>
         <TextField
           size="small"
           placeholder="Search medicine name, generic name, barcode..."
@@ -123,10 +123,10 @@ export default function MedicinesPage() {
         </Button>
       </Paper>
 
-      <Paper elevation={0} sx={{ borderRadius: 2.5, border: '1px solid #e6ecf5' }}>
+      <Paper elevation={0} sx={{ borderRadius: 2.5, border: 1, borderColor: 'divider' }}>
         <TableContainer>
           <Table size="small">
-            <TableHead sx={{ bgcolor: '#f8fafc' }}>
+            <TableHead sx={{ bgcolor: 'action.hover' }}>
               <TableRow>
                 <TableCell><b>Medicine Name</b></TableCell>
                 <TableCell><b>Generic</b></TableCell>

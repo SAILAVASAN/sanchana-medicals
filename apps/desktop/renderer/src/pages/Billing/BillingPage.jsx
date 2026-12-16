@@ -26,6 +26,10 @@ import {
   Divider,
   Tooltip,
   Autocomplete,
+  Checkbox,
+  FormControlLabel,
+  ToggleButtonGroup,
+  ToggleButton,
 } from '@mui/material';
 import {
   Delete,
@@ -39,15 +43,19 @@ import {
   Image as ImageIcon,
 } from '@mui/icons-material';
 import api from '../../services/api';
-import { useCartStore } from '../../store/useCartStore';
+import { useAuthStore } from '../../store/useAuthStore';
+import { useCartStore, parsePackUnits } from '../../store/useCartStore';
 import { formatINR, formatExpiry, rupeesToPaise } from '../../utils/format';
 
 export default function BillingPage() {
+  const user = useAuthStore((s) => s.user);
   const {
     items,
     customerId,
     patientName,
+    patientAgeGender,
     doctorName,
+    showCustomerOnInvoice,
     supplyType,
     priceMode,
     addItem,
@@ -59,6 +67,8 @@ export default function BillingPage() {
   } = useCartStore();
 
   const [searchQuery, setSearchQuery] = useState('');
+  const [sellMode, setSellMode] = useState('PACK'); // 'PACK' | 'LOOSE'
+  const [allMedicines, setAllMedicines] = useState([]);
   const [searchResults, setSearchResults] = useState([]);
   const [customers, setCustomers] = useState([]);
   const [paymentMethod, setPaymentMethod] = useState('CASH');
@@ -75,7 +85,11 @@ export default function BillingPage() {
 
   useEffect(() => {
     api.get('/customers').then((res) => setCustomers(res.data.data || []));
-    api.get('/medicines').then((res) => setSearchResults(res.data.data || []));
+    api.get('/medicines').then((res) => {
+      const list = res.data.data || [];
+      setAllMedicines(list);
+      setSearchResults(list);
+    });
   }, []);
 
   // Keyboard shortcuts: F2 focus search, F9 complete bill
@@ -93,10 +107,21 @@ export default function BillingPage() {
     return () => window.removeEventListener('keydown', onKeyDown);
   });
 
-  const handleSearch = async (val) => {
+  const handleSearch = (val) => {
     setSearchQuery(val);
-    const res = await api.get(`/medicines?q=${encodeURIComponent(val)}`);
-    setSearchResults(res.data.data || []);
+    const q = val.trim().toLowerCase();
+    if (!q) {
+      setSearchResults(allMedicines);
+      return;
+    }
+    setSearchResults(
+      allMedicines.filter(
+        (m) =>
+          m.name.toLowerCase().includes(q) ||
+          (m.genericName || '').toLowerCase().includes(q) ||
+          (m.barcode || '').toLowerCase().includes(q)
+      )
+    );
   };
 
   const handleBarcodeSubmit = async (e) => {
@@ -111,11 +136,11 @@ export default function BillingPage() {
         setError(`No non-expired stock available for ${med.name}`);
         return;
       }
-      addItem(med, med.fefoBatch);
+      addItem(med, med.fefoBatch, sellMode === 'LOOSE');
       setSearchQuery('');
     } catch {
       if (searchResults.length > 0 && searchResults[0].fefoBatch) {
-        addItem(searchResults[0], searchResults[0].fefoBatch);
+        addItem(searchResults[0], searchResults[0].fefoBatch, sellMode === 'LOOSE');
         setSearchQuery('');
       } else {
         setError(`No sellable medicine found for "${code}"`);
@@ -166,7 +191,9 @@ export default function BillingPage() {
       const payload = {
         customerId: customerId || null,
         patientName: patientName || null,
+        patientAgeGender: patientAgeGender || null,
         doctorName: doctorName || null,
+        showCustomerOnInvoice,
         supplyType,
         priceMode,
         idempotencyKey,
@@ -174,6 +201,7 @@ export default function BillingPage() {
           medicineId: i.medicineId,
           batchId: i.batchId,
           quantity: i.quantity,
+          isLoose: Boolean(i.isLoose),
           discountPaise: i.discountPaise || 0,
         })),
         payments: [
@@ -195,7 +223,9 @@ export default function BillingPage() {
       setCashTendered('');
       setIdempotencyKey(crypto.randomUUID());
       const medRes = await api.get('/medicines');
-      setSearchResults(medRes.data.data || []);
+      const list = medRes.data.data || [];
+      setAllMedicines(list);
+      setSearchResults(list);
     } catch (err) {
       setError(err.response?.data?.message || 'Billing failed');
     } finally {
@@ -390,57 +420,185 @@ export default function BillingPage() {
         </Alert>
       )}
 
+      {/* Top Patient / Rx / Staff Header Strip */}
+      <Paper elevation={0} sx={{ p: 2, borderRadius: 2.5, border: 1, borderColor: 'divider', mb: 2 }}>
+        <Grid container spacing={1.5} alignItems="center">
+          <Grid item xs={12} sm={3}>
+            <TextField
+              fullWidth
+              size="small"
+              label="Patient Name"
+              placeholder="Patient name"
+              value={patientName}
+              onChange={(e) => setField('patientName', e.target.value)}
+            />
+          </Grid>
+          <Grid item xs={12} sm={3}>
+            <TextField
+              fullWidth
+              size="small"
+              label="Doctor / Rx"
+              placeholder="Dr. Gomathy or Rx no"
+              value={doctorName}
+              onChange={(e) => setField('doctorName', e.target.value)}
+            />
+          </Grid>
+          <Grid item xs={6} sm={2}>
+            <TextField
+              fullWidth
+              size="small"
+              label="Age / Gender"
+              placeholder="e.g. 45Y / M"
+              value={patientAgeGender}
+              onChange={(e) => setField('patientAgeGender', e.target.value)}
+            />
+          </Grid>
+          <Grid item xs={6} sm={2}>
+            <TextField
+              fullWidth
+              size="small"
+              label="Staff / Attendant"
+              value={user?.fullName || ''}
+              InputProps={{ readOnly: true }}
+            />
+          </Grid>
+          <Grid item xs={12} sm={2}>
+            <FormControlLabel
+              control={
+                <Checkbox
+                  size="small"
+                  checked={showCustomerOnInvoice}
+                  onChange={(e) => setField('showCustomerOnInvoice', e.target.checked)}
+                />
+              }
+              label={<Typography variant="caption" fontWeight={600}>Print patient on bill</Typography>}
+            />
+          </Grid>
+        </Grid>
+      </Paper>
+
       <Grid container spacing={2}>
         {/* Left: Medicine Search & Cart */}
-        <Grid item xs={12} md={8}>
-          <Paper elevation={0} sx={{ p: 2, borderRadius: 2.5, border: '1px solid #e4ece8', mb: 2 }}>
-            <form onSubmit={handleBarcodeSubmit}>
-              <Box sx={{ display: 'flex', gap: 1.5 }}>
+        <Grid item xs={12} lg={8}>
+          <Paper elevation={0} sx={{ p: 2, borderRadius: 2.5, border: 1, borderColor: 'divider', mb: 2 }}>
+            <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center', flexWrap: 'wrap' }}>
+              <Box component="form" onSubmit={handleBarcodeSubmit} sx={{ flex: 1, minWidth: 240, display: 'flex', gap: 1 }}>
                 <TextField
                   inputRef={barcodeRef}
                   fullWidth
                   size="small"
                   autoFocus
-                  placeholder="Scan barcode or search medicine (F2)..."
+                  placeholder={
+                    sellMode === 'LOOSE'
+                      ? 'Search tablet/capsule to bill loose (F2)...'
+                      : 'Scan barcode or search medicine (F2)...'
+                  }
                   value={searchQuery}
                   onChange={(e) => handleSearch(e.target.value)}
                   InputProps={{
                     startAdornment: <QrCodeScanner color="primary" sx={{ mr: 1 }} />,
                   }}
                 />
-                <Button type="submit" variant="contained" sx={{ px: 3 }}>
+                <Button type="submit" variant="contained" sx={{ px: 2.5 }}>
                   Add
                 </Button>
               </Box>
-            </form>
 
-            <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mt: 1.5, maxHeight: 120, overflowY: 'auto' }}>
-              {searchResults.slice(0, 14).map((med) => (
-                <Chip
-                  key={med.id}
-                  label={`${med.name} (${med.sellableStock} ${med.unit}) • ${
-                    med.fefoBatch ? formatINR(med.fefoBatch.sellingRatePaise) : 'Out'
-                  }`}
-                  onClick={() => {
-                    if (!med.fefoBatch) {
-                      setError(`No sellable batch for ${med.name}`);
-                      return;
-                    }
-                    addItem(med, med.fefoBatch);
+              <ToggleButtonGroup
+                size="small"
+                exclusive
+                value={sellMode}
+                onChange={(_, val) => val && setSellMode(val)}
+              >
+                <ToggleButton value="PACK" sx={{ px: 1.5, fontSize: 12, fontWeight: 700 }}>
+                  Full Pack
+                </ToggleButton>
+                <ToggleButton
+                  value="LOOSE"
+                  sx={{
+                    px: 1.5,
+                    fontSize: 12,
+                    fontWeight: 700,
+                    '&.Mui-selected': { bgcolor: 'rgba(245, 158, 11, 0.16)', color: '#f59e0b', borderColor: '#f59e0b' },
                   }}
-                  color={med.fefoBatch ? 'primary' : 'default'}
-                  variant="outlined"
-                  clickable={Boolean(med.fefoBatch)}
-                  size="small"
-                />
-              ))}
+                >
+                  Loose Tablet
+                </ToggleButton>
+              </ToggleButtonGroup>
             </Box>
+
+            {/* Clean compact search results (only shown when searching, or top 6) */}
+            {(searchQuery.trim() ? searchResults : searchResults.slice(0, 6)).length > 0 && (
+              <Box
+                sx={{
+                  mt: 1.5,
+                  border: 1,
+                  borderColor: 'divider',
+                  borderRadius: 2,
+                  maxHeight: 168,
+                  overflowY: 'auto',
+                }}
+              >
+                {(searchQuery.trim() ? searchResults : searchResults.slice(0, 6))
+                  .filter((m) => sellMode === 'PACK' || parsePackUnits(m.packSize) > 1)
+                  .slice(0, 8)
+                  .map((med) => {
+                    const units = parsePackUnits(med.packSize);
+                    const isLoose = sellMode === 'LOOSE';
+                    const price = med.fefoBatch
+                      ? isLoose
+                        ? Math.round(med.fefoBatch.sellingRatePaise / units)
+                        : med.fefoBatch.sellingRatePaise
+                      : 0;
+                    return (
+                      <Box
+                        key={`${med.id}-${sellMode}`}
+                        onClick={() => {
+                          if (!med.fefoBatch) {
+                            setError(`No sellable batch for ${med.name}`);
+                            return;
+                          }
+                          addItem(med, med.fefoBatch, isLoose);
+                          setSearchQuery('');
+                        }}
+                        sx={{
+                          px: 1.5,
+                          py: 0.9,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          cursor: med.fefoBatch ? 'pointer' : 'not-allowed',
+                          borderBottom: 1,
+                          borderColor: 'divider',
+                          '&:last-child': { borderBottom: 'none' },
+                          '&:hover': { bgcolor: med.fefoBatch ? 'action.hover' : 'transparent' },
+                        }}
+                      >
+                        <Box>
+                          <Typography variant="body2" fontWeight={600}>
+                            {med.name}{' '}
+                            <Typography component="span" variant="caption" color="text.secondary">
+                              • {med.packSize}
+                            </Typography>
+                          </Typography>
+                          <Typography variant="caption" color="text.secondary">
+                            {med.genericName || med.hsnCode} • Stock: {med.sellableStock} {med.unit}
+                          </Typography>
+                        </Box>
+                        <Typography variant="body2" fontWeight={700} color={med.fefoBatch ? 'primary.main' : 'text.disabled'}>
+                          {med.fefoBatch ? `${formatINR(price)}${isLoose ? ' / tab' : ''}` : 'Out of Stock'}
+                        </Typography>
+                      </Box>
+                    );
+                  })}
+              </Box>
+            )}
           </Paper>
 
-          <Paper elevation={0} sx={{ borderRadius: 2.5, border: '1px solid #e4ece8' }}>
+          <Paper elevation={0} sx={{ borderRadius: 2.5, border: 1, borderColor: 'divider' }}>
             <TableContainer>
               <Table size="small">
-                <TableHead sx={{ bgcolor: '#f5f8f7' }}>
+                <TableHead sx={{ bgcolor: 'action.hover' }}>
                   <TableRow>
                     <TableCell><b>Medicine</b></TableCell>
                     <TableCell><b>Batch / Exp</b></TableCell>
@@ -469,15 +627,20 @@ export default function BillingPage() {
                           : Math.round((net * item.gstRateBps) / 10000);
                       const lineTotal = priceMode === 'INCLUSIVE' ? net : net + tax;
                       return (
-                        <TableRow key={`${item.medicineId}-${item.batchId}`}>
+                        <TableRow key={`${item.medicineId}-${item.batchId}-${item.isLoose ? 'L' : 'S'}`}>
                           <TableCell>
-                            <Typography variant="body2" fontWeight={600}>{item.name}</Typography>
+                            <Typography variant="body2" fontWeight={600}>
+                              {item.name}{' '}
+                              {item.isLoose && (
+                                <Chip label="Loose Tab" size="small" sx={{ height: 18, fontSize: 10, bgcolor: '#fffbeb', color: '#b45309' }} />
+                              )}
+                            </Typography>
                             <Typography variant="caption" color="text.secondary">HSN: {item.hsnCode}</Typography>
                           </TableCell>
                           <TableCell>
                             <Chip label={item.batchNo} size="small" sx={{ mr: 0.5 }} />
                             <Typography variant="caption" display="block" color="text.secondary">
-                              Exp: {formatExpiry(item.expiryDate)} (Avail: {item.availableQty})
+                              Exp: {formatExpiry(item.expiryDate)} (Avail: {item.availableQty}{item.isLoose ? ' tabs' : ''})
                             </Typography>
                           </TableCell>
                           <TableCell align="right">{formatINR(item.unitPricePaise)}</TableCell>
@@ -487,7 +650,7 @@ export default function BillingPage() {
                               size="small"
                               value={item.quantity}
                               onChange={(e) =>
-                                updateQty(item.medicineId, item.batchId, Number(e.target.value))
+                                updateQty(item.medicineId, item.batchId, item.isLoose, Number(e.target.value))
                               }
                               inputProps={{ min: 1, max: item.availableQty, style: { width: 52, textAlign: 'center' } }}
                             />
@@ -501,6 +664,7 @@ export default function BillingPage() {
                                 updateDiscountPct(
                                   item.medicineId,
                                   item.batchId,
+                                  item.isLoose,
                                   e.target.value
                                 )
                               }
@@ -518,7 +682,7 @@ export default function BillingPage() {
                             <IconButton
                               size="small"
                               color="error"
-                              onClick={() => removeItem(item.medicineId, item.batchId)}
+                              onClick={() => removeItem(item.medicineId, item.batchId, item.isLoose)}
                             >
                               <Delete fontSize="small" />
                             </IconButton>
@@ -534,8 +698,8 @@ export default function BillingPage() {
         </Grid>
 
         {/* Right: Customer, Tax & Payment Panel */}
-        <Grid item xs={12} md={4}>
-          <Paper elevation={0} sx={{ p: 2.2, borderRadius: 2.5, border: '1px solid #e4ece8' }}>
+        <Grid item xs={12} lg={4}>
+          <Paper elevation={0} sx={{ p: 2.2, borderRadius: 2.5, border: 1, borderColor: 'divider' }}>
             <Typography variant="subtitle1" fontWeight={700} sx={{ mb: 1.5 }}>
               Invoice &amp; Payment
             </Typography>
@@ -558,28 +722,6 @@ export default function BillingPage() {
                 </IconButton>
               </Tooltip>
             </Box>
-
-            <Grid container spacing={1} sx={{ mb: 1.5 }}>
-              <Grid item xs={6}>
-                <TextField
-                  fullWidth
-                  size="small"
-                  label="Patient Name"
-                  value={patientName}
-                  onChange={(e) => setField('patientName', e.target.value)}
-                />
-              </Grid>
-              <Grid item xs={6}>
-                <TextField
-                  fullWidth
-                  size="small"
-                  label="Doctor Name"
-                  placeholder="Dr. Gomathy"
-                  value={doctorName}
-                  onChange={(e) => setField('doctorName', e.target.value)}
-                />
-              </Grid>
-            </Grid>
 
             <Grid container spacing={1} sx={{ mb: 2 }}>
               <Grid item xs={6}>
@@ -632,9 +774,9 @@ export default function BillingPage() {
               <Typography variant="body2" color="text.secondary">Round Off</Typography>
               <Typography variant="body2">{formatINR(roundOff)}</Typography>
             </Box>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', my: 1.5, p: 1.5, bgcolor: '#e8f5ef', borderRadius: 2 }}>
-              <Typography variant="subtitle1" fontWeight={700} color="#0f6b4b">Net Payable</Typography>
-              <Typography variant="h6" fontWeight={800} color="#0f6b4b">{formatINR(roundedTotal)}</Typography>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', my: 1.5, p: 1.5, bgcolor: 'rgba(22, 163, 74, 0.14)', borderRadius: 2 }}>
+              <Typography variant="subtitle1" fontWeight={700} color="primary.main">Net Payable</Typography>
+              <Typography variant="h6" fontWeight={800} color="primary.main">{formatINR(roundedTotal)}</Typography>
             </Box>
 
             <FormControl fullWidth size="small" sx={{ mb: 1.5 }}>

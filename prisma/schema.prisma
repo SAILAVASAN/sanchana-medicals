@@ -162,6 +162,7 @@ model MedicineBatch {
   mrpPaise           Int
   sellingRatePaise   Int
   stockQty           Int       @default(0)
+  looseUnits         Int       @default(0)
   blockedQty         Int       @default(0)
   isBlocked          Boolean   @default(false)
   blockReason        String?
@@ -385,8 +386,10 @@ model Sale {
   idempotencyKey String?       @unique
   customerId     Int?
   customer       Customer?     @relation(fields: [customerId], references: [id])
-  patientName    String?
-  doctorName     String?
+  patientName           String?
+  patientAgeGender      String?
+  doctorName            String?
+  showCustomerOnInvoice Boolean       @default(true)
   invoiceDate    DateTime      @default(now())
   supplyType     String        @default("INTRA_STATE") // INTRA_STATE, INTER_STATE
   priceMode      String        @default("EXCLUSIVE") // EXCLUSIVE, INCLUSIVE
@@ -420,6 +423,7 @@ model SaleItem {
   batchId        Int
   batch          MedicineBatch @relation(fields: [batchId], references: [id])
   quantity       Int
+  isLoose        Boolean       @default(false)
   unitPricePaise Int
   mrpPaise       Int
   costPricePaise Int           // Allocated batch effectiveCostPaise for exact profit calc

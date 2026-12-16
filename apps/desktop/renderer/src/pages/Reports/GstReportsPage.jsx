@@ -34,7 +34,7 @@ export default function GstReportsPage() {
 
   return (
     <Box>
-      <Paper elevation={0} sx={{ p: 2, borderRadius: 2.5, border: '1px solid #e6ecf5', mb: 2, display: 'flex', gap: 1.5, alignItems: 'center' }}>
+      <Paper elevation={0} sx={{ p: 2, borderRadius: 2.5, border: 1, borderColor: 'divider', mb: 2, display: 'flex', gap: 1.5, alignItems: 'center' }}>
         <Typography variant="subtitle1" fontWeight={700} sx={{ mr: 'auto' }}>
           HSN-Wise GST Summary (GSTR-1 Ready)
         </Typography>
@@ -43,10 +43,10 @@ export default function GstReportsPage() {
         <Button variant="contained" onClick={load}>Generate</Button>
       </Paper>
 
-      <Paper elevation={0} sx={{ borderRadius: 2.5, border: '1px solid #e6ecf5' }}>
+      <Paper elevation={0} sx={{ borderRadius: 2.5, border: 1, borderColor: 'divider' }}>
         <TableContainer>
           <Table size="small">
-            <TableHead sx={{ bgcolor: '#f8fafc' }}>
+            <TableHead sx={{ bgcolor: 'action.hover' }}>
               <TableRow>
                 <TableCell><b>HSN Code</b></TableCell>
                 <TableCell align="right"><b>GST Rate</b></TableCell>

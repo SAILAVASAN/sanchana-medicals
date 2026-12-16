@@ -78,7 +78,7 @@ export default function PaymentsPage() {
 
       <Grid container spacing={2} sx={{ mb: 2.5 }}>
         <Grid item xs={12} md={5}>
-          <Paper elevation={0} sx={{ p: 2.2, borderRadius: 2.5, border: '1px solid #e6ecf5' }}>
+          <Paper elevation={0} sx={{ p: 2.2, borderRadius: 2.5, border: 1, borderColor: 'divider' }}>
             <Typography variant="subtitle1" fontWeight={700} sx={{ mb: 1.5 }}>
               Daily Cash Register
             </Typography>
@@ -105,7 +105,7 @@ export default function PaymentsPage() {
         </Grid>
 
         <Grid item xs={12} md={7}>
-          <Paper elevation={0} sx={{ p: 2.2, borderRadius: 2.5, border: '1px solid #e6ecf5' }}>
+          <Paper elevation={0} sx={{ p: 2.2, borderRadius: 2.5, border: 1, borderColor: 'divider' }}>
             <Typography variant="subtitle1" fontWeight={700} sx={{ mb: 1.5 }}>
               Record Shop Expense
             </Typography>
@@ -134,10 +134,10 @@ export default function PaymentsPage() {
         </Grid>
       </Grid>
 
-      <Paper elevation={0} sx={{ borderRadius: 2.5, border: '1px solid #e6ecf5' }}>
+      <Paper elevation={0} sx={{ borderRadius: 2.5, border: 1, borderColor: 'divider' }}>
         <TableContainer>
           <Table size="small">
-            <TableHead sx={{ bgcolor: '#f8fafc' }}>
+            <TableHead sx={{ bgcolor: 'action.hover' }}>
               <TableRow>
                 <TableCell><b>Date</b></TableCell>
                 <TableCell><b>Category</b></TableCell>

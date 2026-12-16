@@ -18,8 +18,10 @@ import {
   TableRow,
   Alert,
   Chip,
+  Autocomplete,
+  Divider,
 } from '@mui/material';
-import { Add } from '@mui/icons-material';
+import { Add, Delete, Save } from '@mui/icons-material';
 import api from '../../services/api';
 import { formatDate, formatINR, rupeesToPaise } from '../../utils/format';
 
@@ -34,12 +36,14 @@ export default function PurchasesPage() {
   const [supplierInvoiceNo, setSupplierInvoiceNo] = useState('');
   const [invoiceDate, setInvoiceDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [paidRupees, setPaidRupees] = useState('0');
+  const [selectedMed, setSelectedMed] = useState(null);
   const [line, setLine] = useState({
-    medicineId: '',
     batchNo: '',
     expiryDate: '',
+    hsnCode: '3004',
     quantity: 10,
     freeQty: 0,
+    discountPct: 0,
     rate: '',
     mrp: '',
     sellingRate: '',
@@ -61,29 +65,49 @@ export default function PurchasesPage() {
     load();
   }, []);
 
+  const qtyNum = Number(line.quantity || 0);
+  const freeNum = Number(line.freeQty || 0);
+  const totalUnits = qtyNum + freeNum;
+  const ratePaise = rupeesToPaise(line.rate);
+  const discPct = Math.min(100, Math.max(0, Number(line.discountPct || 0)));
+  const grossPaise = qtyNum * ratePaise;
+  const lineDiscountPaise = Math.round((grossPaise * discPct) / 100);
+  const taxablePaise = Math.max(0, grossPaise - lineDiscountPaise);
+  const effectiveCostPaise = totalUnits > 0 ? Math.round(taxablePaise / totalUnits) : 0;
+  const sellPaise = rupeesToPaise(line.sellingRate);
+  const estProfitPerUnit = sellPaise > 0 && effectiveCostPaise > 0 ? sellPaise - effectiveCostPaise : 0;
+
   const addLine = () => {
-    if (!line.medicineId || !line.batchNo || !line.expiryDate || !line.rate || !line.mrp || !line.sellingRate) {
-      setError('Fill all medicine batch & price fields');
+    if (!selectedMed || !line.batchNo || !line.expiryDate || !line.rate || !line.mrp || !line.sellingRate) {
+      setError('Select medicine and fill batch, expiry, purchase rate, MRP & selling price');
       return;
     }
-    const med = medicines.find((m) => m.id === Number(line.medicineId));
+    const gstPaise = Math.round((taxablePaise * (selectedMed.gstRateBps || 0)) / 10000);
     setCart([
       ...cart,
       {
-        medicineId: Number(line.medicineId),
-        medicineName: med?.name || '',
+        medicineId: selectedMed.id,
+        medicineName: selectedMed.name,
+        hsnCode: line.hsnCode || selectedMed.hsnCode || '3004',
+        gstRateBps: selectedMed.gstRateBps,
         batchNo: line.batchNo,
         expiryDate: line.expiryDate,
-        quantity: Number(line.quantity),
-        freeQty: Number(line.freeQty || 0),
-        ratePaise: rupeesToPaise(line.rate),
+        quantity: qtyNum,
+        freeQty: freeNum,
+        ratePaise,
+        discountPaise: lineDiscountPaise,
         mrpPaise: rupeesToPaise(line.mrp),
-        sellingRatePaise: rupeesToPaise(line.sellingRate),
+        sellingRatePaise: sellPaise,
+        effectiveCostPaise,
+        lineTotalPaise: taxablePaise + gstPaise,
       },
     ]);
-    setLine({ medicineId: '', batchNo: '', expiryDate: '', quantity: 10, freeQty: 0, rate: '', mrp: '', sellingRate: '' });
+    setSelectedMed(null);
+    setLine({ batchNo: '', expiryDate: '', hsnCode: '3004', quantity: 10, freeQty: 0, discountPct: 0, rate: '', mrp: '', sellingRate: '' });
     setError('');
   };
+
+  const cartTotalPaise = Math.round(cart.reduce((s, c) => s + c.lineTotalPaise, 0) / 100) * 100;
 
   const submitPurchase = async () => {
     try {
@@ -93,7 +117,17 @@ export default function PurchasesPage() {
         supplierInvoiceNo,
         invoiceDate,
         paidPaise: rupeesToPaise(paidRupees),
-        items: cart,
+        items: cart.map((c) => ({
+          medicineId: c.medicineId,
+          batchNo: c.batchNo,
+          expiryDate: c.expiryDate,
+          quantity: c.quantity,
+          freeQty: c.freeQty,
+          ratePaise: c.ratePaise,
+          mrpPaise: c.mrpPaise,
+          sellingRatePaise: c.sellingRatePaise,
+          discountPaise: c.discountPaise,
+        })),
       });
       setCart([]);
       setSupplierInvoiceNo('');
@@ -110,9 +144,9 @@ export default function PurchasesPage() {
       {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError('')}>{error}</Alert>}
       {success && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setSuccess('')}>{success}</Alert>}
 
-      <Paper elevation={0} sx={{ p: 2.2, borderRadius: 2.5, border: '1px solid #e6ecf5', mb: 2.5 }}>
+      <Paper elevation={0} sx={{ p: 2.5, borderRadius: 3, border: 1, borderColor: 'divider', mb: 2.5 }}>
         <Typography variant="subtitle1" fontWeight={700} sx={{ mb: 1.5 }}>
-          New Supplier Purchase Entry
+          New Supplier Purchase &amp; Stock Entry
         </Typography>
         <Grid container spacing={1.5} sx={{ mb: 2 }}>
           <Grid item xs={12} sm={3}>
@@ -134,91 +168,133 @@ export default function PurchasesPage() {
           </Grid>
         </Grid>
 
-        <Grid container spacing={1} alignItems="center" sx={{ mb: 2 }}>
-          <Grid item xs={12} sm={2.5}>
-            <FormControl fullWidth size="small">
-              <InputLabel>Medicine</InputLabel>
-              <Select label="Medicine" value={line.medicineId} onChange={(e) => setLine({ ...line, medicineId: e.target.value })}>
-                {medicines.map((m) => <MenuItem key={m.id} value={m.id}>{m.name}</MenuItem>)}
-              </Select>
-            </FormControl>
+        <Divider sx={{ my: 1.5 }} />
+
+        <Grid container spacing={1.5} alignItems="center" sx={{ mb: 1.5 }}>
+          <Grid item xs={12} sm={4}>
+            <Autocomplete
+              size="small"
+              options={medicines}
+              getOptionLabel={(m) => `${m.name} (${m.packSize} • GST ${(m.gstRateBps / 100).toFixed(0)}%)`}
+              value={selectedMed}
+              onChange={(_, val) => {
+                setSelectedMed(val);
+                if (val) {
+                  setLine((prev) => ({ ...prev, hsnCode: val.hsnCode || '3004' }));
+                }
+              }}
+              renderInput={(params) => <TextField {...params} label="Search Medicine *" />}
+            />
           </Grid>
-          <Grid item xs={6} sm={1.5}>
-            <TextField fullWidth size="small" label="Batch No" value={line.batchNo} onChange={(e) => setLine({ ...line, batchNo: e.target.value })} />
+          <Grid item xs={6} sm={2}>
+            <TextField fullWidth size="small" label="Batch No *" value={line.batchNo} onChange={(e) => setLine({ ...line, batchNo: e.target.value })} />
           </Grid>
-          <Grid item xs={6} sm={1.8}>
-            <TextField fullWidth size="small" type="date" label="Expiry" InputLabelProps={{ shrink: true }} value={line.expiryDate} onChange={(e) => setLine({ ...line, expiryDate: e.target.value })} />
+          <Grid item xs={6} sm={2}>
+            <TextField fullWidth size="small" type="date" label="Expiry *" InputLabelProps={{ shrink: true }} value={line.expiryDate} onChange={(e) => setLine({ ...line, expiryDate: e.target.value })} />
           </Grid>
-          <Grid item xs={4} sm={1}>
-            <TextField fullWidth size="small" type="number" label="Qty" value={line.quantity} onChange={(e) => setLine({ ...line, quantity: e.target.value })} />
+          <Grid item xs={4} sm={1.3}>
+            <TextField fullWidth size="small" label="HSN Code" value={line.hsnCode} onChange={(e) => setLine({ ...line, hsnCode: e.target.value })} />
           </Grid>
-          <Grid item xs={4} sm={1}>
-            <TextField fullWidth size="small" type="number" label="Free" value={line.freeQty} onChange={(e) => setLine({ ...line, freeQty: e.target.value })} />
+          <Grid item xs={4} sm={1.3}>
+            <TextField fullWidth size="small" type="number" label="Paid Qty *" value={line.quantity} onChange={(e) => setLine({ ...line, quantity: e.target.value })} />
           </Grid>
-          <Grid item xs={4} sm={1.2}>
-            <TextField fullWidth size="small" type="number" label="Pur Rate" value={line.rate} onChange={(e) => setLine({ ...line, rate: e.target.value })} />
+          <Grid item xs={4} sm={1.4}>
+            <TextField fullWidth size="small" type="number" label="Free Qty" value={line.freeQty} onChange={(e) => setLine({ ...line, freeQty: e.target.value })} />
           </Grid>
-          <Grid item xs={4} sm={1}>
-            <TextField fullWidth size="small" type="number" label="MRP" value={line.mrp} onChange={(e) => setLine({ ...line, mrp: e.target.value })} />
+
+          <Grid item xs={4} sm={2}>
+            <TextField fullWidth size="small" type="number" label="Purchase Rate (₹) *" value={line.rate} onChange={(e) => setLine({ ...line, rate: e.target.value })} />
           </Grid>
-          <Grid item xs={4} sm={1}>
-            <TextField fullWidth size="small" type="number" label="Sell" value={line.sellingRate} onChange={(e) => setLine({ ...line, sellingRate: e.target.value })} />
+          <Grid item xs={4} sm={2}>
+            <TextField fullWidth size="small" type="number" label="Discount %" value={line.discountPct} onChange={(e) => setLine({ ...line, discountPct: e.target.value })} />
           </Grid>
-          <Grid item xs={4} sm={1}>
-            <Button fullWidth variant="outlined" startIcon={<Add />} onClick={addLine}>Add</Button>
+          <Grid item xs={4} sm={2}>
+            <TextField fullWidth size="small" type="number" label="MRP (₹) *" value={line.mrp} onChange={(e) => setLine({ ...line, mrp: e.target.value })} />
+          </Grid>
+          <Grid item xs={4} sm={2}>
+            <TextField fullWidth size="small" type="number" label="Selling Price (₹) *" value={line.sellingRate} onChange={(e) => setLine({ ...line, sellingRate: e.target.value })} />
+          </Grid>
+          <Grid item xs={8} sm={2}>
+            <Box sx={{ p: 0.9, borderRadius: 1.5, bgcolor: 'action.hover', textAlign: 'center' }}>
+              <Typography variant="caption" color="text.secondary" display="block">
+                Total Stock: <b>{totalUnits}</b> • Profit/Unit: <b style={{ color: estProfitPerUnit >= 0 ? '#16a34a' : '#dc2626' }}>{formatINR(estProfitPerUnit)}</b>
+              </Typography>
+            </Box>
+          </Grid>
+          <Grid item xs={12} sm={2}>
+            <Button fullWidth variant="outlined" startIcon={<Add />} onClick={addLine} sx={{ py: 0.9 }}>
+              Add Item
+            </Button>
           </Grid>
         </Grid>
 
         {cart.length > 0 && (
-          <Box sx={{ mb: 2 }}>
+          <Box sx={{ mt: 2 }}>
             <Table size="small">
-              <TableHead>
+              <TableHead sx={{ bgcolor: 'action.hover' }}>
                 <TableRow>
-                  <TableCell><b>Medicine</b></TableCell>
-                  <TableCell><b>Batch</b></TableCell>
-                  <TableCell><b>Expiry</b></TableCell>
-                  <TableCell align="right"><b>Qty + Free</b></TableCell>
-                  <TableCell align="right"><b>Rate</b></TableCell>
-                  <TableCell align="right"><b>MRP</b></TableCell>
+                  <TableCell>Medicine</TableCell>
+                  <TableCell>HSN</TableCell>
+                  <TableCell>Batch</TableCell>
+                  <TableCell>Expiry</TableCell>
+                  <TableCell align="right">Qty + Free</TableCell>
+                  <TableCell align="right">Pur Rate</TableCell>
+                  <TableCell align="right">Eff. Cost</TableCell>
+                  <TableCell align="right">MRP</TableCell>
+                  <TableCell align="right">Line Total (incl. GST)</TableCell>
+                  <TableCell />
                 </TableRow>
               </TableHead>
               <TableBody>
                 {cart.map((c, idx) => (
                   <TableRow key={idx}>
-                    <TableCell>{c.medicineName}</TableCell>
+                    <TableCell><b>{c.medicineName}</b></TableCell>
+                    <TableCell>{c.hsnCode}</TableCell>
                     <TableCell>{c.batchNo}</TableCell>
                     <TableCell>{c.expiryDate}</TableCell>
                     <TableCell align="right">{c.quantity} + {c.freeQty}</TableCell>
                     <TableCell align="right">{formatINR(c.ratePaise)}</TableCell>
+                    <TableCell align="right">{formatINR(c.effectiveCostPaise)}</TableCell>
                     <TableCell align="right">{formatINR(c.mrpPaise)}</TableCell>
+                    <TableCell align="right"><b>{formatINR(c.lineTotalPaise)}</b></TableCell>
+                    <TableCell align="center">
+                      <Button size="small" color="error" onClick={() => setCart(cart.filter((_, i) => i !== idx))}>
+                        <Delete fontSize="small" />
+                      </Button>
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
             </Table>
-            <Button
-              variant="contained"
-              sx={{ mt: 1.5 }}
-              disabled={!supplierId || !supplierInvoiceNo}
-              onClick={submitPurchase}
-            >
-              Save Purchase Invoice
-            </Button>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 2 }}>
+              <Typography variant="subtitle1" fontWeight={700}>
+                Invoice Total: {formatINR(cartTotalPaise)}
+              </Typography>
+              <Button
+                variant="contained"
+                startIcon={<Save />}
+                disabled={!supplierId || !supplierInvoiceNo}
+                onClick={submitPurchase}
+              >
+                Save Purchase &amp; Update Stock
+              </Button>
+            </Box>
           </Box>
         )}
       </Paper>
 
-      <Paper elevation={0} sx={{ borderRadius: 2.5, border: '1px solid #e6ecf5' }}>
+      <Paper elevation={0} sx={{ borderRadius: 3, border: 1, borderColor: 'divider' }}>
         <TableContainer>
           <Table size="small">
-            <TableHead sx={{ bgcolor: '#f8fafc' }}>
+            <TableHead sx={{ bgcolor: 'action.hover' }}>
               <TableRow>
-                <TableCell><b>Pur No</b></TableCell>
-                <TableCell><b>Supplier</b></TableCell>
-                <TableCell><b>Sup. Inv</b></TableCell>
-                <TableCell><b>Date</b></TableCell>
-                <TableCell align="right"><b>Total</b></TableCell>
-                <TableCell align="right"><b>Paid</b></TableCell>
-                <TableCell><b>Status</b></TableCell>
+                <TableCell>Pur No</TableCell>
+                <TableCell>Supplier</TableCell>
+                <TableCell>Sup. Inv</TableCell>
+                <TableCell>Date</TableCell>
+                <TableCell align="right">Total</TableCell>
+                <TableCell align="right">Paid</TableCell>
+                <TableCell>Status</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
