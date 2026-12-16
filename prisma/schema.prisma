@@ -1,0 +1,599 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ==========================================
+// A. User and Configuration Tables
+// ==========================================
+
+model Role {
+  id          Int              @id @default(autoincrement())
+  name        String           @unique // ADMIN, MANAGER, CASHIER
+  description String?
+  users       User[]
+  permissions RolePermission[]
+
+  @@map("roles")
+}
+
+model Permission {
+  id          Int              @id @default(autoincrement())
+  code        String           @unique
+  description String?
+  roles       RolePermission[]
+
+  @@map("permissions")
+}
+
+model RolePermission {
+  roleId       Int
+  permissionId Int
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@map("role_permissions")
+}
+
+model User {
+  id               Int               @id @default(autoincrement())
+  username         String            @unique
+  fullName         String
+  passwordHash     String
+  roleId           Int
+  role             Role              @relation(fields: [roleId], references: [id])
+  isActive         Boolean           @default(true)
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  sales            Sale[]
+  purchases        Purchase[]
+  stockAdjustments StockAdjustment[]
+  stockLedgers     StockLedger[]
+  auditLogs        AuditLog[]
+  expenses         Expense[]
+  openedRegisters  CashRegister[]    @relation("OpenedBy")
+  closedRegisters  CashRegister[]    @relation("ClosedBy")
+
+  @@map("users")
+}
+
+model ShopSetting {
+  id                       Int      @id @default(1)
+  shopName                 String   @default("Sanchana Medicals & Lakshmi Clinic")
+  address                  String   @default("1/18B, Gudiyatham Road, Veppur, Next to Veppur Bus Stop, Vellore - 635803")
+  state                    String   @default("Tamil Nadu")
+  stateCode                String   @default("33")
+  phone                    String   @default("+91 9876543210")
+  email                    String?
+  gstin                    String   @default("33AABCS1234D1Z5")
+  drugLicenseNo            String   @default("TN-VLR-2026-001234")
+  pharmacistName           String   @default("Dr. Gomathy Dhanasekaran")
+  pharmacistRegNo          String   @default("TN-PCI-45892")
+  defaultLowStockThreshold Int      @default(20)
+  expiryAlertDays30        Int      @default(30)
+  expiryAlertDays60        Int      @default(60)
+  expiryAlertDays90        Int      @default(90)
+  invoicePrefix            String   @default("INV")
+  thermalPaperWidthMm      Int      @default(80)
+  updatedAt                DateTime @updatedAt
+
+  @@map("shop_settings")
+}
+
+model InvoiceSequence {
+  id         Int    @id @default(autoincrement())
+  docType    String // SALE, PURCHASE, SALES_RETURN, PURCHASE_RETURN
+  prefix     String
+  fiscalYear String
+  lastNumber Int    @default(0)
+
+  @@unique([docType, fiscalYear])
+  @@map("invoice_sequences")
+}
+
+// ==========================================
+// B. Medicine and Inventory Tables
+// ==========================================
+
+model MedicineCategory {
+  id        Int        @id @default(autoincrement())
+  name      String     @unique
+  medicines Medicine[]
+
+  @@map("medicine_categories")
+}
+
+model Manufacturer {
+  id        Int        @id @default(autoincrement())
+  name      String     @unique
+  medicines Medicine[]
+
+  @@map("manufacturers")
+}
+
+model Medicine {
+  id                   Int               @id @default(autoincrement())
+  name                 String
+  genericName          String?
+  barcode              String?           @unique
+  manufacturerId       Int?
+  manufacturer         Manufacturer?     @relation(fields: [manufacturerId], references: [id])
+  categoryId           Int?
+  category             MedicineCategory? @relation(fields: [categoryId], references: [id])
+  hsnCode              String            @default("3004")
+  gstRateBps           Int               @default(1200) // 1200 = 12.00%
+  unit                 String            @default("Strip")
+  packSize             String            @default("10 tablets")
+  minimumStock         Int               @default(20)
+  rackNumber           String?
+  scheduleType         String            @default("OTC") // OTC, H, H1, X
+  prescriptionRequired Boolean           @default(false)
+  isActive             Boolean           @default(true)
+  createdAt            DateTime          @default(now())
+  updatedAt            DateTime          @updatedAt
+
+  batches             MedicineBatch[]
+  stockLedgers        StockLedger[]
+  stockAdjustments    StockAdjustment[]
+  purchaseItems       PurchaseItem[]
+  purchaseReturnItems PurchaseReturnItem[]
+  saleItems           SaleItem[]
+  salesReturnItems    SalesReturnItem[]
+
+  @@index([name])
+  @@index([genericName])
+  @@map("medicines")
+}
+
+model MedicineBatch {
+  id                 Int       @id @default(autoincrement())
+  medicineId         Int
+  medicine           Medicine  @relation(fields: [medicineId], references: [id])
+  batchNo            String
+  expiryDate         DateTime
+  manufacturingDate  DateTime?
+  purchaseRatePaise  Int
+  effectiveCostPaise Int // Accounts for free quantity
+  mrpPaise           Int
+  sellingRatePaise   Int
+  stockQty           Int       @default(0)
+  blockedQty         Int       @default(0)
+  isBlocked          Boolean   @default(false)
+  blockReason        String?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  stockLedgers        StockLedger[]
+  stockAdjustments    StockAdjustment[]
+  purchaseItems       PurchaseItem[]
+  purchaseReturnItems PurchaseReturnItem[]
+  saleItems           SaleItem[]
+  salesReturnItems    SalesReturnItem[]
+
+  @@unique([medicineId, batchNo])
+  @@index([expiryDate])
+  @@index([medicineId, expiryDate])
+  @@map("medicine_batches")
+}
+
+model StockLedger {
+  id              Int           @id @default(autoincrement())
+  medicineId      Int
+  medicine        Medicine      @relation(fields: [medicineId], references: [id])
+  batchId         Int
+  batch           MedicineBatch @relation(fields: [batchId], references: [id])
+  transactionType String        // PURCHASE, SALE, SALES_RETURN, PURCHASE_RETURN, ADJUSTMENT, EXPIRED_BLOCK, DAMAGED
+  referenceType   String?
+  referenceId     Int?
+  quantityIn      Int           @default(0)
+  quantityOut     Int           @default(0)
+  balanceQty      Int
+  transactionDate DateTime      @default(now())
+  notes           String?
+  createdById     Int?
+  createdBy       User?         @relation(fields: [createdById], references: [id])
+  createdAt       DateTime      @default(now())
+
+  @@index([batchId, transactionDate])
+  @@index([medicineId, transactionDate])
+  @@map("stock_ledger")
+}
+
+model StockAdjustment {
+  id             Int           @id @default(autoincrement())
+  medicineId     Int
+  medicine       Medicine      @relation(fields: [medicineId], references: [id])
+  batchId        Int
+  batch          MedicineBatch @relation(fields: [batchId], references: [id])
+  adjustmentType String        // INCREASE, DECREASE, DAMAGED, EXPIRED_BLOCK
+  quantity       Int
+  reason         String
+  status         String        @default("APPROVED")
+  userId         Int
+  user           User          @relation(fields: [userId], references: [id])
+  createdAt      DateTime      @default(now())
+
+  @@map("stock_adjustments")
+}
+
+// ==========================================
+// C. Purchase Tables
+// ==========================================
+
+model Supplier {
+  id                  Int               @id @default(autoincrement())
+  name                String
+  gstin               String?
+  phone               String?
+  email               String?
+  address             String?
+  state               String            @default("Maharashtra")
+  stateCode           String            @default("27")
+  drugLicenseNo       String?
+  openingBalancePaise Int               @default(0)
+  currentBalancePaise Int               @default(0)
+  isActive            Boolean           @default(true)
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+
+  purchases       Purchase[]
+  purchaseReturns PurchaseReturn[]
+  payments        SupplierPayment[]
+
+  @@map("suppliers")
+}
+
+model Purchase {
+  id                Int            @id @default(autoincrement())
+  invoiceNo         String         @unique
+  supplierId        Int
+  supplier          Supplier       @relation(fields: [supplierId], references: [id])
+  supplierInvoiceNo String
+  invoiceDate       DateTime
+  supplyType        String         @default("INTRA_STATE") // INTRA_STATE, INTER_STATE
+  subtotalPaise     Int
+  discountPaise     Int            @default(0)
+  cgstPaise         Int            @default(0)
+  sgstPaise         Int            @default(0)
+  igstPaise         Int            @default(0)
+  roundOffPaise     Int            @default(0)
+  totalPaise        Int
+  paidPaise         Int            @default(0)
+  paymentStatus     String         @default("UNPAID") // UNPAID, PARTIAL, PAID
+  notes             String?
+  createdById       Int
+  createdBy         User           @relation(fields: [createdById], references: [id])
+  createdAt         DateTime       @default(now())
+
+  items    PurchaseItem[]
+  returns  PurchaseReturn[]
+  payments SupplierPayment[]
+
+  @@index([invoiceDate])
+  @@map("purchases")
+}
+
+model PurchaseItem {
+  id               Int           @id @default(autoincrement())
+  purchaseId       Int
+  purchase         Purchase      @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
+  medicineId       Int
+  medicine         Medicine      @relation(fields: [medicineId], references: [id])
+  batchId          Int
+  batch            MedicineBatch @relation(fields: [batchId], references: [id])
+  quantity         Int
+  freeQty          Int           @default(0)
+  ratePaise        Int
+  mrpPaise         Int
+  sellingRatePaise Int
+  discountPaise    Int           @default(0)
+  taxablePaise     Int
+  gstRateBps       Int
+  taxPaise         Int
+  lineTotalPaise   Int
+
+  @@map("purchase_items")
+}
+
+model PurchaseReturn {
+  id            Int                  @id @default(autoincrement())
+  returnNo      String               @unique
+  purchaseId    Int
+  purchase      Purchase             @relation(fields: [purchaseId], references: [id])
+  supplierId    Int
+  supplier      Supplier             @relation(fields: [supplierId], references: [id])
+  returnDate    DateTime             @default(now())
+  reason        String
+  subtotalPaise Int
+  taxPaise      Int
+  totalPaise    Int
+  createdById   Int
+  createdAt     DateTime             @default(now())
+
+  items PurchaseReturnItem[]
+
+  @@map("purchase_returns")
+}
+
+model PurchaseReturnItem {
+  id          Int            @id @default(autoincrement())
+  returnId    Int
+  return      PurchaseReturn @relation(fields: [returnId], references: [id], onDelete: Cascade)
+  medicineId  Int
+  medicine    Medicine       @relation(fields: [medicineId], references: [id])
+  batchId     Int
+  batch       MedicineBatch  @relation(fields: [batchId], references: [id])
+  quantity    Int
+  ratePaise   Int
+  taxPaise    Int
+  amountPaise Int
+
+  @@map("purchase_return_items")
+}
+
+model SupplierPayment {
+  id          Int       @id @default(autoincrement())
+  supplierId  Int
+  supplier    Supplier  @relation(fields: [supplierId], references: [id])
+  purchaseId  Int?
+  purchase    Purchase? @relation(fields: [purchaseId], references: [id])
+  amountPaise Int
+  paymentMode String    // CASH, UPI, BANK_TRANSFER, CHEQUE
+  reference   String?
+  paymentDate DateTime  @default(now())
+  notes       String?
+  createdById Int
+  createdAt   DateTime  @default(now())
+
+  @@map("supplier_payments")
+}
+
+// ==========================================
+// D. Sales and Billing Tables
+// ==========================================
+
+model Customer {
+  id                 Int           @id @default(autoincrement())
+  name               String
+  phone              String?       @unique
+  email              String?
+  address            String?
+  gstin              String?
+  state              String        @default("Maharashtra")
+  stateCode          String        @default("27")
+  creditLimitPaise   Int           @default(0)
+  currentCreditPaise Int           @default(0)
+  isActive           Boolean       @default(true)
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  sales        Sale[]
+  payments     Payment[]
+  salesReturns SalesReturn[]
+
+  @@map("customers")
+}
+
+model Sale {
+  id             Int           @id @default(autoincrement())
+  invoiceNo      String        @unique
+  idempotencyKey String?       @unique
+  customerId     Int?
+  customer       Customer?     @relation(fields: [customerId], references: [id])
+  patientName    String?
+  doctorName     String?
+  invoiceDate    DateTime      @default(now())
+  supplyType     String        @default("INTRA_STATE") // INTRA_STATE, INTER_STATE
+  priceMode      String        @default("EXCLUSIVE") // EXCLUSIVE, INCLUSIVE
+  subtotalPaise  Int
+  discountPaise  Int           @default(0)
+  cgstPaise      Int           @default(0)
+  sgstPaise      Int           @default(0)
+  igstPaise      Int           @default(0)
+  roundOffPaise  Int           @default(0)
+  totalPaise     Int
+  paidPaise      Int           @default(0)
+  paymentStatus  String        @default("PAID") // PAID, PARTIAL, CREDIT
+  createdById    Int
+  createdBy      User          @relation(fields: [createdById], references: [id])
+  createdAt      DateTime      @default(now())
+
+  items    SaleItem[]
+  payments Payment[]
+  returns  SalesReturn[]
+
+  @@index([invoiceDate])
+  @@map("sales")
+}
+
+model SaleItem {
+  id             Int           @id @default(autoincrement())
+  saleId         Int
+  sale           Sale          @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  medicineId     Int
+  medicine       Medicine      @relation(fields: [medicineId], references: [id])
+  batchId        Int
+  batch          MedicineBatch @relation(fields: [batchId], references: [id])
+  quantity       Int
+  unitPricePaise Int
+  mrpPaise       Int
+  costPricePaise Int           // Allocated batch effectiveCostPaise for exact profit calc
+  discountPaise  Int           @default(0)
+  taxablePaise   Int
+  gstRateBps     Int
+  cgstPaise      Int           @default(0)
+  sgstPaise      Int           @default(0)
+  igstPaise      Int           @default(0)
+  taxPaise       Int
+  lineTotalPaise Int
+
+  returnItems SalesReturnItem[]
+
+  @@map("sale_items")
+}
+
+model Payment {
+  id          Int       @id @default(autoincrement())
+  saleId      Int?
+  sale        Sale?     @relation(fields: [saleId], references: [id])
+  customerId  Int?
+  customer    Customer? @relation(fields: [customerId], references: [id])
+  paymentMode String    // CASH, UPI, CARD, CREDIT
+  amountPaise Int
+  reference   String?
+  paymentDate DateTime  @default(now())
+  createdById Int
+  createdAt   DateTime  @default(now())
+
+  @@index([paymentDate])
+  @@map("payments")
+}
+
+model SalesReturn {
+  id            Int               @id @default(autoincrement())
+  creditNoteNo  String            @unique
+  saleId        Int
+  sale          Sale              @relation(fields: [saleId], references: [id])
+  customerId    Int?
+  customer      Customer?         @relation(fields: [customerId], references: [id])
+  returnDate    DateTime          @default(now())
+  reason        String
+  subtotalPaise Int
+  cgstPaise     Int               @default(0)
+  sgstPaise     Int               @default(0)
+  igstPaise     Int               @default(0)
+  totalPaise    Int
+  refundMode    String            @default("CASH") // CASH, UPI, CREDIT_ADJUST
+  createdById   Int
+  createdAt     DateTime          @default(now())
+
+  items SalesReturnItem[]
+
+  @@map("sales_returns")
+}
+
+model SalesReturnItem {
+  id             Int           @id @default(autoincrement())
+  returnId       Int
+  return         SalesReturn   @relation(fields: [returnId], references: [id], onDelete: Cascade)
+  saleItemId     Int
+  saleItem       SaleItem      @relation(fields: [saleItemId], references: [id])
+  medicineId     Int
+  medicine       Medicine      @relation(fields: [medicineId], references: [id])
+  batchId        Int
+  batch          MedicineBatch @relation(fields: [batchId], references: [id])
+  quantity       Int
+  isResalable    Boolean       @default(true)
+  unitPricePaise Int
+  taxPaise       Int
+  amountPaise    Int
+
+  @@map("sales_return_items")
+}
+
+// ==========================================
+// E. Business and Reporting Tables
+// ==========================================
+
+model TaxRate {
+  id          Int     @id @default(autoincrement())
+  name        String  @unique
+  hsnCode     String?
+  rateBps     Int     // 0, 500, 1200, 1800, 2800
+  description String?
+  isActive    Boolean @default(true)
+
+  @@map("tax_rates")
+}
+
+model ExpenseCategory {
+  id       Int       @id @default(autoincrement())
+  name     String    @unique
+  expenses Expense[]
+
+  @@map("expense_categories")
+}
+
+model Expense {
+  id          Int             @id @default(autoincrement())
+  categoryId  Int
+  category    ExpenseCategory @relation(fields: [categoryId], references: [id])
+  description String
+  amountPaise Int
+  paymentMode String          @default("CASH")
+  expenseDate DateTime        @default(now())
+  reference   String?
+  createdById Int
+  createdBy   User            @relation(fields: [createdById], references: [id])
+  createdAt   DateTime        @default(now())
+
+  @@map("expenses")
+}
+
+model CashRegister {
+  id                   Int               @id @default(autoincrement())
+  openedById           Int
+  openedBy             User              @relation("OpenedBy", fields: [openedById], references: [id])
+  closedById           Int?
+  closedBy             User?             @relation("ClosedBy", fields: [closedById], references: [id])
+  openedAt             DateTime          @default(now())
+  closedAt             DateTime?
+  openingBalancePaise  Int
+  closingBalancePaise  Int?
+  expectedBalancePaise Int?
+  discrepancyPaise     Int?
+  status               String            @default("OPEN") // OPEN, CLOSED
+  notes                String?
+  transactions         CashTransaction[]
+
+  @@map("cash_register")
+}
+
+model CashTransaction {
+  id            Int          @id @default(autoincrement())
+  registerId    Int
+  register      CashRegister @relation(fields: [registerId], references: [id], onDelete: Cascade)
+  type          String       // INFLOW, OUTFLOW
+  category      String       // SALE, RETURN, EXPENSE, SUPPLIER_PAYMENT, OPENING, ADJUSTMENT
+  amountPaise   Int
+  referenceType String?
+  referenceId   Int?
+  description   String?
+  createdById   Int
+  createdAt     DateTime     @default(now())
+
+  @@map("cash_transactions")
+}
+
+model AuditLog {
+  id         Int      @id @default(autoincrement())
+  userId     Int?
+  user       User?    @relation(fields: [userId], references: [id])
+  action     String
+  entityType String
+  entityId   Int?
+  details    String?
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+model BackupLog {
+  id          Int      @id @default(autoincrement())
+  fileName    String
+  filePath    String
+  sizeBytes   Int
+  encrypted   Boolean  @default(true)
+  status      String   // SUCCESS, FAILED
+  notes       String?
+  createdById Int?
+  createdAt   DateTime @default(now())
+
+  @@map("backup_logs")
+}

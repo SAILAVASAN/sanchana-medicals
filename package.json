@@ -1,0 +1,25 @@
+{
+  "name": "medical-shop-system",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Production-ready Medical Shop POS & Inventory Management System for Indian Medical Stores",
+  "workspaces": [
+    "apps/backend",
+    "apps/desktop",
+    "apps/desktop/renderer"
+  ],
+  "scripts": {
+    "dev:backend": "npm --workspace=apps/backend run dev",
+    "dev:renderer": "npm --workspace=apps/desktop/renderer run dev",
+    "dev:desktop": "npm --workspace=apps/desktop run dev",
+    "build:renderer": "npm --workspace=apps/desktop/renderer run build",
+    "build:vercel": "npx prisma generate --schema=prisma/schema.postgresql.prisma && npm --workspace=apps/desktop/renderer run build",
+    "build:desktop": "npm --workspace=apps/desktop run build",
+    "prisma:generate": "npm --workspace=apps/backend run prisma:generate",
+    "prisma:migrate": "npm --workspace=apps/backend run prisma:migrate",
+    "prisma:seed": "npm --workspace=apps/backend run prisma:seed",
+    "test": "npm --workspace=apps/backend run test",
+    "backup": "node scripts/backup.js",
+    "restore": "node scripts/restore.js"
+  }
+}

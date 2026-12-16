@@ -1,0 +1,31 @@
+{
+  "name": "@medical-shop/desktop",
+  "version": "1.0.0",
+  "private": true,
+  "main": "electron/main.js",
+  "scripts": {
+    "dev": "concurrently -k \"npm --prefix ../backend run dev\" \"npm --prefix renderer run dev\" \"wait-on http://127.0.0.1:5188 http://127.0.0.1:4500/api/health && electron .\"",
+    "start": "electron .",
+    "build": "electron-builder --win"
+  },
+  "build": {
+    "appId": "com.medishop.pharmacypos",
+    "productName": "MediShop Pharmacy POS",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "electron/**/*",
+      "renderer/dist/**/*"
+    ],
+    "win": {
+      "target": "nsis"
+    }
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "electron": "^35.1.2",
+    "electron-builder": "^26.0.12",
+    "wait-on": "^8.0.3"
+  }
+}
