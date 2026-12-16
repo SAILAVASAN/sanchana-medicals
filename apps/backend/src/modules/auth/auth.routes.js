@@ -61,12 +61,12 @@ router.post('/login', async (req, res, next) => {
       { expiresIn: '12h' }
     );
 
-    await recordAudit(prisma, {
+    recordAudit(prisma, {
       userId: user.id,
       action: 'LOGIN',
       entityType: 'User',
       entityId: user.id,
-    });
+    }).catch(() => {});
 
     res.json({
       success: true,

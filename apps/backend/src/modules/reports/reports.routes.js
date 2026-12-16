@@ -28,43 +28,84 @@ router.get('/dashboard', authenticate, async (req, res, next) => {
     ] = await Promise.all([
       prisma.sale.findMany({
         where: { invoiceDate: { gte: startOfToday } },
-        include: { items: true },
+        select: {
+          totalPaise: true,
+          subtotalPaise: true,
+          items: { select: { costPricePaise: true, quantity: true } },
+        },
       }),
       prisma.purchase.findMany({
         where: { invoiceDate: { gte: startOfToday } },
+        select: { totalPaise: true },
       }),
       prisma.payment.findMany({
         where: { paymentDate: { gte: startOfToday } },
+        select: { paymentMode: true, amountPaise: true },
       }),
-      prisma.supplier.findMany({ where: { isActive: true } }),
+      prisma.supplier.findMany({
+        where: { isActive: true },
+        select: { currentBalancePaise: true },
+      }),
       prisma.medicine.findMany({
         where: { isActive: true },
-        include: {
+        select: {
+          minimumStock: true,
           batches: {
             where: { stockQty: { gt: 0 }, isBlocked: false, expiryDate: { gt: now } },
+            select: { stockQty: true },
           },
         },
       }),
       prisma.medicineBatch.findMany({
         where: { stockQty: { gt: 0 }, expiryDate: { lte: expiryHorizon } },
-        include: { medicine: true },
+        select: {
+          id: true,
+          batchNo: true,
+          expiryDate: true,
+          stockQty: true,
+          medicine: { select: { name: true } },
+        },
         orderBy: { expiryDate: 'asc' },
         take: 10,
       }),
       prisma.sale.findMany({
         orderBy: { id: 'desc' },
         take: 5,
-        include: { customer: { select: { name: true } } },
+        select: {
+          id: true,
+          invoiceNo: true,
+          patientName: true,
+          totalPaise: true,
+          invoiceDate: true,
+          customer: { select: { name: true } },
+        },
       }),
       prisma.purchase.findMany({
         orderBy: { id: 'desc' },
         take: 3,
-        include: { supplier: { select: { name: true } } },
+        select: {
+          id: true,
+          invoiceNo: true,
+          totalPaise: true,
+          invoiceDate: true,
+          supplier: { select: { name: true } },
+        },
       }),
       prisma.customer.count({ where: { isActive: true } }),
       prisma.sale.findMany({
         where: { invoiceDate: { gte: startOfMonth } },
-        include: { items: { include: { medicine: true } } },
+        select: {
+          invoiceDate: true,
+          totalPaise: true,
+          items: {
+            select: {
+              medicineId: true,
+              quantity: true,
+              lineTotalPaise: true,
+              medicine: { select: { name: true } },
+            },
+          },
+        },
       }),
     ]);
 

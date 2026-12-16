@@ -15,8 +15,8 @@ import BrandLogo from '../../components/BrandLogo';
 
 export default function LoginPage() {
   const { login, loading, error } = useAuthStore();
-  const [username, setUsername] = useState('admin');
-  const [password, setPassword] = useState('admin123');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -112,12 +112,6 @@ export default function LoginPage() {
             {loading ? 'Signing in...' : 'Sign In to POS'}
           </Button>
         </form>
-
-        <Box sx={{ mt: 2.5, p: 1.5, bgcolor: '#f5f8f7', borderRadius: 2, textAlign: 'center' }}>
-          <Typography variant="caption" color="text.secondary" display="block">
-            Demo: <b>admin / admin123</b> • <b>manager / manager123</b> • <b>cashier / cashier123</b>
-          </Typography>
-        </Box>
       </Paper>
     </Box>
   );

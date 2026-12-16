@@ -39,8 +39,6 @@ import {
   LightMode as LightModeIcon,
   InstallDesktop as InstallAppIcon,
   ShoppingBag as ReorderIcon,
-  ChevronLeft as CollapseIcon,
-  ChevronRight as ExpandIcon,
 } from '@mui/icons-material';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../store/useAuthStore';
@@ -150,41 +148,22 @@ export default function MainLayout({ children }) {
           py: 1.8,
           display: 'flex',
           alignItems: 'center',
-          justifyContent: isCollapsed ? 'center' : 'space-between',
-          gap: 1,
+          justifyContent: isCollapsed ? 'center' : 'flex-start',
+          gap: 1.2,
         }}
       >
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.2, minWidth: 0 }}>
-          <BrandLogo size={isCollapsed ? 34 : 38} />
-          {!isCollapsed && (
-            <Box sx={{ minWidth: 0 }}>
-              <Typography variant="subtitle2" fontWeight={800} lineHeight={1.15} color="text.primary" noWrap>
-                Sanchana Medicals
-              </Typography>
-              <Typography variant="caption" color="#d4a23a" fontWeight={700} noWrap display="block">
-                &amp; Lakshmi Clinic
-              </Typography>
-            </Box>
-          )}
-        </Box>
+        <BrandLogo size={isCollapsed ? 34 : 38} />
         {!isCollapsed && (
-          <Tooltip title="Collapse side menu">
-            <IconButton size="small" onClick={() => setCollapsed(true)} sx={{ display: { xs: 'none', md: 'inline-flex' } }}>
-              <CollapseIcon fontSize="small" />
-            </IconButton>
-          </Tooltip>
+          <Box sx={{ minWidth: 0 }}>
+            <Typography variant="subtitle2" fontWeight={800} lineHeight={1.15} color="text.primary" noWrap>
+              Sanchana Medicals
+            </Typography>
+            <Typography variant="caption" color="#d4a23a" fontWeight={700} noWrap display="block">
+              &amp; Lakshmi Clinic
+            </Typography>
+          </Box>
         )}
       </Box>
-
-      {isCollapsed && (
-        <Box sx={{ display: 'flex', justifyContent: 'center', pb: 1 }}>
-          <Tooltip title="Expand side menu" placement="right">
-            <IconButton size="small" onClick={() => setCollapsed(false)}>
-              <ExpandIcon fontSize="small" />
-            </IconButton>
-          </Tooltip>
-        </Box>
-      )}
 
       <Divider />
 
