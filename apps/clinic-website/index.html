@@ -12,17 +12,21 @@
       name="keywords"
       content="Lakshmi Clinic Veppur, Sanchana Medicals Veppur, Acupuncture Vellore, Dr Gomathy Dhanasekaran, General Physician Veppur, Medical Shop Veppur Bus Stop, 635803"
     />
-    <meta property="og:title" content="Lakshmi Clinic & Sanchana Medicals | Veppur, Vellore" />
+    <meta name="robots" content="index, follow" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Lakshmi Clinic &amp; Sanchana Medicals | Veppur, Vellore" />
     <meta
       property="og:description"
-      content="Acupuncture specialist Dr. Gomathy Dhanasekaran, General Physician consultation, and Sanchana Medicals pharmacy near Veppur Bus Stop, Vellore."
+      content="Trusted Care, Every Day. Acupuncture specialist Dr. Gomathy Dhanasekaran, General Physician consultation, and Sanchana Medicals pharmacy near Veppur Bus Stop, Vellore."
     />
+    <meta property="og:image" content="/images/hero-clinic.jpg" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": ["MedicalClinic", "Pharmacy"],
         "name": "Lakshmi Clinic & Sanchana Medicals",
         "description": "Acupuncture clinic directed by Dr. Gomathy Dhanasekaran, General Physician consultation, and genuine pharmacy in Veppur, Vellore.",
+        "image": "/images/hero-clinic.jpg",
         "address": {
           "@type": "PostalAddress",
           "streetAddress": "1/18B, Gudiyatham Road, Veppur, Next to Veppur Bus Stop",
@@ -31,7 +35,14 @@
           "postalCode": "635803",
           "addressCountry": "IN"
         },
-        "openingHours": "Mo-Su 08:00-22:00"
+        "openingHoursSpecification": [
+          {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+            "opens": "08:00",
+            "closes": "22:00"
+          }
+        ]
       }
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -47,173 +58,173 @@
     />
     <style>
       :root {
-        --cream: #fdf8e7;
-        --cream-deep: #f6ecd0;
         --forest: #083b24;
-        --forest-mid: #0f5c38;
+        --forest-mid: #0f6b4b;
+        --cream: #fdf8e7;
         --gold: #c9972c;
-        --gold-dark: #9c7118;
         --crimson: #8b1e1e;
-        --ink: #11241a;
-        --muted: #4b5e53;
-        --border: #e5dcc0;
+        --ink: #0f172a;
+        --muted: #475569;
+        --border: #e2e8f0;
       }
       * { box-sizing: border-box; margin: 0; padding: 0; }
       html { scroll-behavior: smooth; }
       body {
         font-family: "Plus Jakarta Sans", "Segoe UI", sans-serif;
         color: var(--ink);
-        background: #fffdf7;
+        background: #ffffff;
         line-height: 1.6;
         -webkit-font-smoothing: antialiased;
       }
       a { color: inherit; text-decoration: none; }
-      .container { width: 100%; max-width: 1480px; margin: 0 auto; padding: 0 40px; }
+      .container { width: 100%; max-width: 1480px; margin: 0 auto; padding: 0 36px; }
 
-      /* Navbar matching Poster Forest Green & Gold */
+      /* Top Utility Strip */
+      .topbar {
+        background: var(--forest);
+        color: #e2f2e9;
+        font-size: 12.5px;
+        font-weight: 600;
+        border-bottom: 1px solid rgba(201, 151, 44, 0.4);
+      }
+      .topbar-inner {
+        display: flex; justify-content: space-between; align-items: center;
+        height: 36px; gap: 16px;
+      }
+      .topbar-right { display: flex; gap: 20px; align-items: center; }
+
+      /* Main Navbar */
       header {
         position: sticky; top: 0; z-index: 50;
-        background: rgba(8, 59, 36, 0.97);
+        background: rgba(255, 255, 255, 0.96);
         backdrop-filter: blur(10px);
-        border-bottom: 2px solid var(--gold);
+        border-bottom: 1px solid var(--border);
       }
       .nav {
         display: flex; align-items: center; justify-content: space-between;
-        height: 74px; gap: 16px;
+        height: 70px; gap: 16px;
       }
       .brand { display: flex; align-items: center; gap: 12px; }
-      .brand-title { font-weight: 800; font-size: 17px; color: #ffffff; line-height: 1.15; }
-      .brand-sub { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; color: #f6d578; text-transform: uppercase; }
-      .nav-links { display: flex; gap: 28px; font-size: 13.5px; font-weight: 600; color: #e2f2e9; }
-      .nav-links a:hover { color: #f6d578; }
-      .nav-actions { display: flex; gap: 10px; align-items: center; }
+      .brand-title { font-weight: 800; font-size: 17px; color: var(--forest); line-height: 1.15; }
+      .brand-sub { font-size: 11px; font-weight: 700; letter-spacing: 0.05em; color: var(--gold); text-transform: uppercase; }
+      .nav-links { display: flex; gap: 28px; font-size: 14px; font-weight: 600; color: #334155; }
+      .nav-links a:hover { color: var(--forest-mid); }
 
-      .btn {
-        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-        padding: 10px 20px; border-radius: 10px; font-weight: 700; font-size: 13.5px;
-        transition: transform 0.15s ease, opacity 0.15s ease;
-        cursor: pointer; border: none;
-      }
-      .btn:hover { transform: translateY(-1px); }
-      .btn-gold {
-        background: linear-gradient(135deg, #e5b749 0%, #c9972c 100%);
-        color: #1a1204;
-        box-shadow: 0 4px 14px rgba(201, 151, 44, 0.28);
-      }
-      .btn-forest { background: var(--forest); color: #ffffff; }
-      .btn-outline-forest { background: #ffffff; color: var(--forest); border: 1.5px solid var(--forest); }
-      .btn-outline-light { background: rgba(255,255,255,0.08); color: #ffffff; border: 1px solid rgba(246, 213, 120, 0.45); }
-
-      /* Hero Section in Warm Cream & Gold Poster Theme */
-      .hero {
-        background:
-          radial-gradient(circle at 18% 18%, rgba(201, 151, 44, 0.14), transparent 45%),
-          radial-gradient(circle at 82% 80%, rgba(8, 59, 36, 0.08), transparent 45%),
-          linear-gradient(135deg, #fdf8e7 0%, #f9f1d8 52%, #fffdf7 100%);
-        border-bottom: 2px solid var(--border);
-        min-height: calc(100vh - 74px);
+      /* Photographic Hero Banner (Narayana Health style) */
+      .hero-banner {
+        position: relative;
+        min-height: 490px;
         display: flex;
         align-items: center;
-        padding: 52px 0;
-      }
-      .hero-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 56px; align-items: center; width: 100%; }
-      .ribbon-pill {
-        display: inline-flex; align-items: center; gap: 8px;
-        padding: 6px 16px; border-radius: 999px;
-        background: var(--crimson); color: #fef3c7;
-        border: 1px solid #d4a23a;
-        font-size: 12px; font-weight: 700; letter-spacing: 0.03em; margin-bottom: 20px;
-      }
-      .hero h1 {
-        font-size: 50px; font-weight: 800; line-height: 1.08; letter-spacing: -0.025em;
-        color: var(--forest); margin-bottom: 16px;
-      }
-      .hero h1 span { color: var(--crimson); }
-      .hero p { font-size: 16.5px; color: var(--muted); margin-bottom: 28px; max-width: 560px; }
-      .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 40px; }
-
-      .hero-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; max-width: 560px; }
-      .stat-title { font-size: 16.5px; font-weight: 800; color: var(--forest); }
-      .stat-title.crimson { color: var(--crimson); }
-      .stat-title.gold { color: var(--gold-dark); }
-      .stat-sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
-
-      /* Right Forest-Green & Gold Crest Card */
-      .crest-card {
-        background: linear-gradient(155deg, #083b24 0%, #052617 100%);
-        border: 2px solid var(--gold);
-        border-radius: 22px;
-        padding: 28px;
+        justify-content: center;
+        text-align: center;
         color: #ffffff;
-        box-shadow: 0 22px 50px rgba(8, 59, 36, 0.22);
+        background: linear-gradient(rgba(6, 36, 22, 0.56), rgba(6, 36, 22, 0.62)),
+          url("/images/hero-clinic.jpg") center/cover no-repeat;
+        padding: 64px 20px;
       }
-      .crest-top {
-        display: flex; justify-content: space-between; align-items: center;
-        padding-bottom: 18px; margin-bottom: 18px;
-        border-bottom: 1px solid rgba(201, 151, 44, 0.35);
+      .hero-content { max-width: 780px; width: 100%; }
+      .hero-content h1 {
+        font-size: 48px; font-weight: 800; line-height: 1.12; letter-spacing: -0.02em;
+        margin-bottom: 10px; text-shadow: 0 2px 16px rgba(0, 0, 0, 0.35);
       }
-      .emblem-pair { display: flex; align-items: center; gap: 10px; }
-      .badge-open {
-        font-size: 11px; font-weight: 800; letter-spacing: 0.05em;
-        padding: 4px 12px; border-radius: 999px;
-        background: rgba(201, 151, 44, 0.18); color: #fde68a; border: 1px solid var(--gold);
+      .hero-content p {
+        font-size: 18px; font-weight: 500; color: #f1f5f9; margin-bottom: 26px;
+        text-shadow: 0 1px 10px rgba(0, 0, 0, 0.35);
       }
-      .mini-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
-      .mini-box {
-        background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(201, 151, 44, 0.25);
-        border-radius: 12px; padding: 12px;
-      }
-      .mini-label { font-size: 10.5px; color: #fde68a; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
-      .mini-val { font-size: 14px; font-weight: 800; color: #ffffff; }
 
-      .venue-strip {
-        background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(201, 151, 44, 0.25);
-        border-radius: 12px; padding: 14px; margin-bottom: 16px; font-size: 13px; color: #e2f2e9;
+      /* Search Bar inside Hero */
+      .hero-search {
+        display: flex; align-items: center; background: #ffffff;
+        border-radius: 12px; padding: 6px 8px 6px 16px;
+        max-width: 560px; margin: 0 auto;
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.25);
       }
-      .venue-strip strong { color: #fde68a; display: block; margin-bottom: 3px; font-size: 11.5px; letter-spacing: 0.04em; text-transform: uppercase; }
+      .hero-search select {
+        border: none; outline: none; font-family: inherit; font-size: 13.5px; font-weight: 600;
+        color: #334155; padding-right: 12px; border-right: 1px solid #e2e8f0; margin-right: 12px;
+        background: transparent; cursor: pointer;
+      }
+      .hero-search input {
+        flex: 1; border: none; outline: none; font-family: inherit; font-size: 14px; color: #0f172a;
+      }
+      .hero-search button {
+        background: var(--forest); color: #ffffff; border: none; border-radius: 8px;
+        padding: 9px 16px; font-weight: 700; font-size: 13px; cursor: pointer;
+      }
+
+      /* 3 Action Buttons Row below Hero */
+      .cta-strip {
+        padding: 28px 0;
+        background: #ffffff;
+        border-bottom: 1px solid #f1f5f9;
+      }
+      .cta-row {
+        display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; max-width: 1080px; margin: 0 auto;
+      }
+      .cta-btn {
+        display: flex; align-items: center; justify-content: center; gap: 8px;
+        padding: 15px 20px; border-radius: 10px; font-weight: 700; font-size: 14.5px; color: #ffffff;
+        transition: transform 0.15s ease, opacity 0.15s ease;
+      }
+      .cta-btn:hover { transform: translateY(-2px); opacity: 0.95; }
+      .cta-forest { background: var(--forest); }
+      .cta-crimson { background: var(--crimson); }
+      .cta-gold { background: var(--gold); color: #1a1204; }
 
       /* Sections */
-      section { padding: 72px 0; }
-      .sec-head { text-align: left; margin-bottom: 32px; }
-      .sec-eyebrow {
-        font-size: 11.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
-        color: var(--crimson); margin-bottom: 6px;
-      }
-      .sec-head h2 { font-size: 32px; font-weight: 800; color: var(--forest); margin-bottom: 6px; letter-spacing: -0.02em; }
+      section { padding: 64px 0; }
+      .sec-head { margin-bottom: 32px; }
+      .sec-head h2 { font-size: 32px; font-weight: 800; color: var(--ink); margin-bottom: 6px; letter-spacing: -0.02em; }
       .sec-head p { color: var(--muted); font-size: 15.5px; }
 
       .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
       .card {
         background: #ffffff; border: 1px solid var(--border); border-radius: 16px; padding: 26px;
-        box-shadow: 0 4px 14px rgba(17, 36, 26, 0.04);
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
         transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
       }
       .card:hover {
         transform: translateY(-2px);
-        box-shadow: 0 12px 26px rgba(8, 59, 36, 0.09);
+        box-shadow: 0 12px 26px rgba(8, 59, 36, 0.08);
         border-color: var(--gold);
       }
       .icon-box {
-        width: 48px; height: 48px; border-radius: 12px; background: var(--cream); border: 1px solid #e7d3a3;
-        color: var(--forest); display: flex; align-items: center; justify-content: center; margin-bottom: 16px;
+        width: 46px; height: 46px; border-radius: 12px; background: var(--cream); border: 1px solid #e7d3a3;
+        color: var(--forest); display: flex; align-items: center; justify-content: center; margin-bottom: 14px;
       }
       .card h3 { font-size: 18px; font-weight: 700; margin-bottom: 8px; color: var(--forest); }
       .card p { font-size: 14px; color: var(--muted); }
 
-      .team-band { background: var(--cream); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
-      .role-tag {
-        display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
-        background: #e8f5ef; color: var(--forest); border: 1px solid #bbf7d0; margin-bottom: 12px;
+      /* Founder / Director Quote Banner (Narayana Health 2nd Screenshot Style) */
+      .quote-banner {
+        position: relative;
+        min-height: 430px;
+        display: flex;
+        align-items: center;
+        background: linear-gradient(90deg, rgba(248, 250, 252, 0.96) 0%, rgba(248, 250, 252, 0.88) 46%, rgba(248, 250, 252, 0.12) 100%),
+          url("/images/director-portrait.jpg") right center/cover no-repeat;
+        border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+        padding: 56px 0;
       }
-      .role-tag.crimson { background: #fef2f2; color: var(--crimson); border-color: #fecaca; }
+      .quote-box { max-width: 620px; }
+      .quote-box blockquote {
+        font-size: 34px; font-weight: 800; line-height: 1.22; color: #0f172a;
+        margin-bottom: 18px; letter-spacing: -0.02em;
+      }
+      .quote-box p { font-size: 15px; color: #334155; margin-bottom: 22px; }
+      .quote-author { font-size: 19px; font-weight: 800; color: var(--forest-mid); }
+      .quote-role { font-size: 13.5px; color: var(--muted); font-weight: 600; }
 
+      /* Location & Timings */
       .location-box {
         background: var(--cream); border: 1.5px solid #dfc88a; border-radius: 20px;
         padding: 36px; display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 28px; align-items: center;
       }
       .timing-row {
         display: flex; justify-content: space-between; padding: 12px 0;
-        border-bottom: 1px dashed var(--border); font-size: 14px;
+        border-bottom: 1px dashed #d6c89d; font-size: 14px;
       }
       .timing-row:last-child { border-bottom: none; }
 
@@ -225,24 +236,37 @@
 
       @media (max-width: 900px) {
         .container { padding: 0 20px; }
-        .hero-grid, .grid-3, .location-box { grid-template-columns: 1fr; }
-        .nav-links { display: none; }
-        .hero h1 { font-size: 34px; }
+        .cta-row, .grid-3, .location-box { grid-template-columns: 1fr; }
+        .nav-links, .topbar { display: none; }
+        .hero-content h1 { font-size: 32px; }
+        .quote-banner {
+          background: linear-gradient(rgba(255,255,255,0.92), rgba(255,255,255,0.92)),
+            url("/images/director-portrait.jpg") center/cover no-repeat;
+        }
+        .quote-box blockquote { font-size: 24px; }
       }
     </style>
   </head>
   <body>
+    <div class="topbar">
+      <div class="container topbar-inner">
+        <div>1/18B, Gudiyatham Road, Veppur, Next to Veppur Bus Stop, Vellore – 635803</div>
+        <div class="topbar-right">
+          <span>Pharmacy: 8:00 AM – 10:00 PM Daily</span>
+          <a href="https://wa.me/919876543210" target="_blank" style="color: #fde68a;">WhatsApp Booking</a>
+        </div>
+      </div>
+    </div>
+
     <header>
       <div class="container nav">
         <a href="#" class="brand">
-          <!-- Lakshmi Clinic Yin-Yang + Lotus Emblem -->
           <svg width="42" height="42" viewBox="0 0 64 64" fill="none">
             <circle cx="32" cy="30" r="24" fill="#fdf8e7" stroke="#c9972c" stroke-width="2.5" />
             <circle cx="32" cy="28" r="15" fill="#111827" />
             <path d="M32 13A15 15 0 0 1 32 43A7.5 7.5 0 0 1 32 28A7.5 7.5 0 0 0 32 13Z" fill="#ffffff" />
             <circle cx="32" cy="20.5" r="2.3" fill="#111827" />
             <circle cx="32" cy="35.5" r="2.3" fill="#ffffff" />
-            <!-- Lotus Petals -->
             <path d="M22 46C25 42 29 42 32 46C35 42 39 42 42 46C38 51 26 51 22 46Z" fill="#f472b6" />
           </svg>
           <div>
@@ -251,187 +275,111 @@
           </div>
         </a>
         <nav class="nav-links">
-          <a href="#services">Services</a>
-          <a href="#team">Doctors &amp; Team</a>
-          <a href="#pharmacy">Pharmacy</a>
+          <a href="#specialities">Specialities</a>
+          <a href="#director">Leadership</a>
           <a href="#location">Timings &amp; Location</a>
         </nav>
-        <div class="nav-actions">
-          <a href="#location" class="btn btn-outline-light">Visit Us</a>
-          <a
-            href="https://wa.me/919876543210?text=Hello%20Lakshmi%20Clinic%2C%20I%20would%20like%20to%20book%20an%20appointment."
-            target="_blank"
-            class="btn btn-gold"
-          >
-            Book Appointment &rarr;
-          </a>
-        </div>
+        <a
+          href="https://wa.me/919876543210?text=Hello%20Lakshmi%20Clinic%2C%20I%20would%20like%20to%20book%20an%20appointment."
+          target="_blank"
+          class="cta-btn cta-forest"
+          style="padding: 10px 18px; font-size: 13.5px;"
+        >
+          Book Appointment &rarr;
+        </a>
       </div>
     </header>
 
-    <section class="hero">
-      <div class="container hero-grid">
-        <div>
-          <div class="ribbon-pill">TRUSTED HEALTHCARE &amp; PHARMACY &bull; VEPPUR, VELLORE</div>
-          <h1>
-            Lakshmi Clinic &amp; <span>Sanchana Medicals</span>
-          </h1>
-          <p>
-            Directed by <strong>Dr. Gomathy Dhanasekaran</strong> (Acupuncture Specialist &amp; Clinic Director), paired with dedicated General Physician consultation and <strong>Sanchana Medicals</strong> in-house pharmacy.
-          </p>
-          <div class="hero-actions">
-            <a
-              href="https://wa.me/919876543210?text=Hello%20Lakshmi%20Clinic%2C%20I%20would%20like%20to%20book%20an%20appointment."
-              target="_blank"
-              class="btn btn-forest"
-            >
-              Book Appointment on WhatsApp &rarr;
-            </a>
-            <a href="#services" class="btn btn-outline-forest">
-              Explore Services
-            </a>
-          </div>
-          <div class="hero-stats">
-            <div>
-              <div class="stat-title">Acupuncture</div>
-              <div class="stat-sub">Dr. Gomathy Dhanasekaran</div>
-            </div>
-            <div>
-              <div class="stat-title crimson">General Physician</div>
-              <div class="stat-sub">Daily Family Care</div>
-            </div>
-            <div>
-              <div class="stat-title gold">100% Genuine</div>
-              <div class="stat-sub">Sanchana Medicals</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="crest-card">
-          <div class="crest-top">
-            <div class="emblem-pair">
-              <!-- Sanchana Medicals Emblem -->
-              <svg width="44" height="44" viewBox="0 0 64 64" fill="none">
-                <circle cx="32" cy="32" r="29" fill="#fdf8e7" stroke="#c9972c" stroke-width="2.5" />
-                <path d="M26 15H38V26H49V38H38V49H26V38H15V26H26V15Z" fill="#0f5c38" />
-                <line x1="32" y1="18" x2="32" y2="46" stroke="#fde68a" stroke-width="2" />
-              </svg>
-              <!-- Lakshmi Clinic Yin-Yang Lotus Emblem -->
-              <svg width="44" height="44" viewBox="0 0 64 64" fill="none">
-                <circle cx="32" cy="30" r="26" fill="#fdf8e7" stroke="#c9972c" stroke-width="2.5" />
-                <circle cx="32" cy="28" r="15" fill="#111827" />
-                <path d="M32 13A15 15 0 0 1 32 43A7.5 7.5 0 0 1 32 28A7.5 7.5 0 0 0 32 13Z" fill="#ffffff" />
-                <circle cx="32" cy="20.5" r="2.3" fill="#111827" />
-                <circle cx="32" cy="35.5" r="2.3" fill="#ffffff" />
-                <path d="M22 47C25 43 29 43 32 47C35 43 39 43 42 47C38 52 26 52 22 47Z" fill="#f472b6" />
-              </svg>
-            </div>
-            <span class="badge-open">OPEN DAILY</span>
-          </div>
-
-          <div class="mini-grid">
-            <div class="mini-box">
-              <div class="mini-label">Clinic Director</div>
-              <div class="mini-val">Dr. Gomathy</div>
-            </div>
-            <div class="mini-box">
-              <div class="mini-label">General Care</div>
-              <div class="mini-val">Physician</div>
-            </div>
-            <div class="mini-box">
-              <div class="mini-label">Pharmacy</div>
-              <div class="mini-val">8 AM – 10 PM</div>
-            </div>
-          </div>
-
-          <div class="venue-strip">
-            <strong>Venue</strong>
-            1/18B, Gudiyatham Road, Veppur, Next to Veppur Bus Stop, Vellore – 635803
-          </div>
-
-          <div class="venue-strip" style="margin-bottom: 18px;">
-            <strong>Clinic &amp; Pharmacy Leadership</strong>
-            Dr. Gomathy Dhanasekaran &bull; Er. Dhanasekaran. L
-          </div>
-
-          <a
-            href="https://wa.me/919876543210?text=Hello%20Lakshmi%20Clinic%2C%20I%20would%20like%20to%20book%20an%20appointment."
-            target="_blank"
-            class="btn btn-gold"
-            style="width: 100%;"
-          >
-            Book Appointment on WhatsApp &rarr;
-          </a>
-        </div>
+    <section class="hero-banner">
+      <div class="hero-content">
+        <h1>Trusted Care, Every Day</h1>
+        <p>Lakshmi Clinic &amp; Sanchana Medicals &bull; Compassion Backed by Expertise in Veppur, Vellore</p>
+        <form class="hero-search" onsubmit="filterSpecialities(event)">
+          <select id="deptFilter" onchange="filterSpecialities(event)">
+            <option value="">All Services</option>
+            <option value="acupuncture">Acupuncture</option>
+            <option value="physician">General Physician</option>
+            <option value="pharmacy">Sanchana Medicals</option>
+          </select>
+          <input id="searchInput" type="text" placeholder="Search by speciality, condition or medicine..." oninput="filterSpecialities(event)" />
+          <button type="submit">Search</button>
+        </form>
       </div>
     </section>
 
-    <section id="services">
+    <div class="cta-strip">
+      <div class="container">
+        <div class="cta-row">
+          <a
+            href="https://wa.me/919876543210?text=Hello%20Lakshmi%20Clinic%2C%20I%20would%20like%20to%20book%20an%20appointment."
+            target="_blank"
+            class="cta-btn cta-forest"
+          >
+            Book Appointment &rarr;
+          </a>
+          <a href="#location" class="cta-btn cta-crimson">
+            Visit Clinic in Veppur &rarr;
+          </a>
+          <a href="#specialities" class="cta-btn cta-gold">
+            Explore Sanchana Medicals &rarr;
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <section id="specialities">
       <div class="container">
         <div class="sec-head">
-          <div class="sec-eyebrow">What We Offer</div>
-          <h2>Healthcare &amp; Pharmacy Services</h2>
-          <p>Holistic acupuncture, primary medical consultation, and genuine medicines under one roof</p>
+          <h2>Search by Speciality, Condition or Treatment</h2>
+          <p>Find the right holistic, medical, or pharmacy care for your family</p>
         </div>
-        <div class="grid-3">
-          <div class="card">
+        <div class="grid-3" id="specialityGrid">
+          <div class="card" data-tags="acupuncture pain migraine stress joint holistic gomathy">
             <div class="icon-box">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <circle cx="12" cy="12" r="9" />
                 <path d="M12 3a9 9 0 0 1 0 18 4.5 4.5 0 0 1 0-9 4.5 4.5 0 0 0 0-9Z" />
               </svg>
             </div>
-            <h3>Acupuncture &amp; Holistic Care</h3>
-            <p>Specialized acupuncture therapy for pain relief, migraine, stress, joint care, and wellness directed by <strong>Dr. Gomathy Dhanasekaran</strong>.</p>
+            <h3>Acupuncture &amp; Pain Relief</h3>
+            <p>Specialized acupuncture therapy for joint pain, migraine, stress, and chronic wellness directed by <strong>Dr. Gomathy Dhanasekaran</strong>.</p>
           </div>
-          <div class="card">
+          <div class="card" data-tags="physician general doctor fever infection cold bp diabetes">
             <div class="icon-box">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3" />
                 <path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4" />
                 <circle cx="20" cy="10" r="2" />
               </svg>
             </div>
-            <h3>General Physician Clinic</h3>
-            <p>Dedicated General Physician consultation for fever, infections, blood pressure, diabetes management, and routine family health checkups.</p>
+            <h3>General Physician Consultation</h3>
+            <p>Daily primary care for fever, infections, blood pressure, diabetes management, and routine family health checkups.</p>
           </div>
-          <div class="card" id="pharmacy">
+          <div class="card" data-tags="pharmacy medicines tablets syrup injection prescription sanchana medicals">
             <div class="icon-box">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z" />
                 <path d="m8.5 8.5 7 7" />
               </svg>
             </div>
             <h3>Sanchana Medicals Pharmacy</h3>
-            <p>100% genuine prescription drugs, OTC medicines, syrups, injections, and surgical essentials with expiry-checked dispensing &amp; WhatsApp bills.</p>
+            <p>100% genuine prescription medicines, OTC items, syrups, injections, and loose tablet dispensing with GST &amp; WhatsApp bills.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <section id="team" class="team-band">
+    <section id="director" class="quote-banner">
       <div class="container">
-        <div class="sec-head">
-          <div class="sec-eyebrow">Leadership &amp; Care</div>
-          <h2>Doctors &amp; Management</h2>
-          <p>Experienced specialists and dedicated leadership committed to Veppur's community health</p>
-        </div>
-        <div class="grid-3">
-          <div class="card">
-            <span class="role-tag">Clinic Director &amp; Acupuncture Specialist</span>
-            <h3>Dr. Gomathy Dhanasekaran</h3>
-            <p>Leads Lakshmi Clinic with specialized acupuncture care, holistic pain management, and patient-first wellness guidance.</p>
-          </div>
-          <div class="card">
-            <span class="role-tag crimson">Medical Consultation</span>
-            <h3>General Physician</h3>
-            <p>Provides daily primary medical diagnosis, acute illness care, and chronic health monitoring for adults and children.</p>
-          </div>
-          <div class="card">
-            <span class="role-tag">Operations &amp; Management</span>
-            <h3>Er. Dhanasekaran. L</h3>
-            <p>Oversees clinic operations and Sanchana Medicals pharmacy quality, ensuring authentic medicines and seamless patient service.</p>
-          </div>
+        <div class="quote-box">
+          <blockquote>
+            &ldquo;If a healthcare solution is not compassionate and accessible, it is not a solution.&rdquo;
+          </blockquote>
+          <p>
+            At Lakshmi Clinic &amp; Sanchana Medicals, we combine holistic acupuncture care, dedicated general physician consultation, and genuine pharmacy dispensing so every family in Veppur and Vellore receives trustworthy care under one roof.
+          </p>
+          <div class="quote-author">Dr. Gomathy Dhanasekaran</div>
+          <div class="quote-role">Clinic Director &amp; Acupuncture Specialist &bull; Managed with Er. Dhanasekaran. L</div>
         </div>
       </div>
     </section>
@@ -440,7 +388,6 @@
       <div class="container">
         <div class="location-box">
           <div>
-            <div class="sec-eyebrow">Visit Us</div>
             <h2 style="font-size: 28px; color: var(--forest); margin-bottom: 10px;">
               1/18B, Gudiyatham Road, Veppur
             </h2>
@@ -450,7 +397,8 @@
             <a
               href="https://maps.google.com/?q=1/18B+Gudiyatham+Road+Veppur+Vellore+635803"
               target="_blank"
-              class="btn btn-gold"
+              class="cta-btn cta-forest"
+              style="display: inline-flex;"
             >
               Open in Google Maps &rarr;
             </a>
@@ -480,9 +428,27 @@
           <strong style="color: #fde68a;">Lakshmi Clinic &amp; Sanchana Medicals</strong> &bull; Veppur, Vellore – 635803
         </div>
         <div>
-          Er. Dhanasekaran. L &bull; Dr. Gomathy Dhanasekaran &bull; D. Sanchana &bull; D. Bharath
+          Dr. Gomathy Dhanasekaran &bull; Er. Dhanasekaran. L
         </div>
       </div>
     </footer>
+
+    <script>
+      function filterSpecialities(e) {
+        if (e && e.type === 'submit') {
+          e.preventDefault();
+          document.getElementById('specialities').scrollIntoView({ behavior: 'smooth' });
+        }
+        const dept = document.getElementById('deptFilter').value.toLowerCase();
+        const q = document.getElementById('searchInput').value.trim().toLowerCase();
+        const cards = document.querySelectorAll('#specialityGrid .card');
+        cards.forEach((card) => {
+          const text = (card.innerText + ' ' + (card.dataset.tags || '')).toLowerCase();
+          const matchDept = !dept || text.includes(dept);
+          const matchQ = !q || text.includes(q);
+          card.style.display = matchDept && matchQ ? 'block' : 'none';
+        });
+      }
+    </script>
   </body>
 </html>
