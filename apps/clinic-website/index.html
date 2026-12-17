@@ -110,20 +110,71 @@
       .nav-links { display: flex; gap: 28px; font-size: 14px; font-weight: 600; color: #334155; }
       .nav-links a:hover { color: var(--forest-mid); }
 
-      /* Photographic Hero Banner (Narayana Health style) */
+      /* Photographic Hero Banner Carousel */
       .hero-banner {
         position: relative;
-        min-height: 490px;
+        min-height: 500px;
         display: flex;
         align-items: center;
         justify-content: center;
         text-align: center;
         color: #ffffff;
-        background: linear-gradient(rgba(6, 36, 22, 0.56), rgba(6, 36, 22, 0.62)),
-          url("/images/hero-clinic.jpg") center/cover no-repeat;
-        padding: 64px 20px;
+        overflow: hidden;
+        padding: 64px 20px 76px;
+        background: #062416;
       }
-      .hero-content { max-width: 780px; width: 100%; }
+      .hero-slide {
+        position: absolute;
+        inset: 0;
+        background-size: cover;
+        background-position: center;
+        opacity: 0;
+        transition: opacity 0.8s ease;
+        z-index: 0;
+      }
+      .hero-slide.active { opacity: 1; }
+      .hero-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(rgba(6, 36, 22, 0.56), rgba(6, 36, 22, 0.64));
+        z-index: 1;
+      }
+      .hero-content { position: relative; z-index: 2; max-width: 780px; width: 100%; }
+      .hero-controls {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        margin-top: 22px;
+      }
+      .hero-arrow {
+        background: rgba(255, 255, 255, 0.16);
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        color: #ffffff;
+        width: 32px;
+        height: 32px;
+        border-radius: 999px;
+        cursor: pointer;
+        font-weight: 700;
+        font-size: 15px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .hero-arrow:hover { background: rgba(255, 255, 255, 0.28); }
+      .hero-dots { display: flex; gap: 8px; }
+      .hero-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.45);
+        border: none;
+        cursor: pointer;
+        transition: width 0.2s ease, background 0.2s ease;
+      }
+      .hero-dot.active { width: 24px; background: #fde68a; }
       .hero-content h1 {
         font-size: 48px; font-weight: 800; line-height: 1.12; letter-spacing: -0.02em;
         margin-bottom: 10px; text-shadow: 0 2px 16px rgba(0, 0, 0, 0.35);
@@ -291,9 +342,14 @@
     </header>
 
     <section class="hero-banner">
+      <div class="hero-slide active" style="background-image: url('/images/acupuncture-hero.jpg');"></div>
+      <div class="hero-slide" style="background-image: url('/images/hero-clinic.jpg');"></div>
+      <div class="hero-slide" style="background-image: url('/images/pharmacy-hero.jpg');"></div>
+      <div class="hero-overlay"></div>
+
       <div class="hero-content">
-        <h1>Trusted Care, Every Day</h1>
-        <p>Lakshmi Clinic &amp; Sanchana Medicals &bull; Compassion Backed by Expertise in Veppur, Vellore</p>
+        <h1 id="heroTitle">Holistic Acupuncture &amp; Pain Relief</h1>
+        <p id="heroSubtitle">Lakshmi Clinic &amp; Sanchana Medicals &bull; Directed by Dr. Gomathy Dhanasekaran in Veppur, Vellore</p>
         <form class="hero-search" onsubmit="filterSpecialities(event)">
           <select id="deptFilter" onchange="filterSpecialities(event)">
             <option value="">All Services</option>
@@ -304,6 +360,15 @@
           <input id="searchInput" type="text" placeholder="Search by speciality, condition or medicine..." oninput="filterSpecialities(event)" />
           <button type="submit">Search</button>
         </form>
+        <div class="hero-controls">
+          <button class="hero-arrow" type="button" aria-label="Previous slide" onclick="changeSlide(-1)">&lsaquo;</button>
+          <div class="hero-dots">
+            <button class="hero-dot active" type="button" aria-label="Slide 1" onclick="goToSlide(0)"></button>
+            <button class="hero-dot" type="button" aria-label="Slide 2" onclick="goToSlide(1)"></button>
+            <button class="hero-dot" type="button" aria-label="Slide 3" onclick="goToSlide(2)"></button>
+          </div>
+          <button class="hero-arrow" type="button" aria-label="Next slide" onclick="changeSlide(1)">&rsaquo;</button>
+        </div>
       </div>
     </section>
 
@@ -434,6 +499,38 @@
     </footer>
 
     <script>
+      const HERO_TEXTS = [
+        {
+          title: 'Holistic Acupuncture & Pain Relief',
+          sub: 'Lakshmi Clinic & Sanchana Medicals • Directed by Dr. Gomathy Dhanasekaran in Veppur, Vellore',
+        },
+        {
+          title: 'Trusted Care, Every Day',
+          sub: 'General Physician Consultation & Family Healthcare • Compassion Backed by Expertise',
+        },
+        {
+          title: 'Sanchana Medicals Pharmacy',
+          sub: '100% Genuine Medicines, Expiry-Checked Dispensing & Instant WhatsApp Bills',
+        },
+      ];
+      let currentSlide = 0;
+
+      function goToSlide(idx) {
+        const slides = document.querySelectorAll('.hero-slide');
+        const dots = document.querySelectorAll('.hero-dot');
+        currentSlide = (idx + slides.length) % slides.length;
+        slides.forEach((s, i) => s.classList.toggle('active', i === currentSlide));
+        dots.forEach((d, i) => d.classList.toggle('active', i === currentSlide));
+        document.getElementById('heroTitle').textContent = HERO_TEXTS[currentSlide].title;
+        document.getElementById('heroSubtitle').textContent = HERO_TEXTS[currentSlide].sub;
+      }
+
+      function changeSlide(step) {
+        goToSlide(currentSlide + step);
+      }
+
+      setInterval(() => changeSlide(1), 5000);
+
       function filterSpecialities(e) {
         if (e && e.type === 'submit') {
           e.preventDefault();
